@@ -49,6 +49,7 @@ const other = LANGS.find((l) => l !== lang) ?? lang;
     <meta property="og:url" content={url(lang)} />
     <meta property="og:image" content={new URL(image, Astro.site).href} />
     <meta property="og:locale" content={lang === 'es' ? 'es_CL' : 'en_US'} />
+    <slot name="head" />
   </head>
   <body>
     <slot />

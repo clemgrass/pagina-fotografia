@@ -7,7 +7,10 @@
 import { readFile } from 'node:fs/promises';
 import { basename } from 'node:path';
 
-import { placeholderClass } from '../scripts/photos/placeholders.ts';
+import {
+  aspectRatio,
+  placeholderClass,
+} from '../scripts/photos/placeholders.ts';
 import type { PhotoVariants, Variant } from '../scripts/photos/variants.ts';
 import type { Photo } from './photos.ts';
 
@@ -16,6 +19,8 @@ export interface GalleryPhoto extends Photo {
   width: number;
   height: number;
   portrait: boolean;
+  /** Ancho / alto del original, igual que `--ar` en .cache/photos.css. */
+  ratio: number;
   srcset: { avif: string; jpeg: string };
   /** La variante JPEG más chica, para `src`. */
   src: string;
@@ -60,6 +65,7 @@ export function joinGallery(
       width: smallest.width,
       height: smallest.height,
       portrait: entry.height > entry.width,
+      ratio: aspectRatio(entry.width, entry.height),
       srcset: { avif: srcset(avif), jpeg: srcset(jpeg) },
       src: `/photos/${smallest.file}`,
       share: `/photos/${share.file}`,

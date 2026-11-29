@@ -49,6 +49,8 @@ describe('joinGallery', () => {
     assert.equal(gato.share, '/photos/gato-2048.x.jpg');
     assert.deepEqual([gato.width, gato.height], [480, 320]);
     assert.equal(gato.portrait, false);
+    // La del original, no la de la variante chica (480 × 320 sería 1,5).
+    assert.equal(gato.ratio, 1.5004);
     assert.equal(gato.placeholder, 'ph-gato');
   });
 

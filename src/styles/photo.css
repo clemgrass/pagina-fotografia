@@ -1,49 +1,144 @@
 /* SPDX-FileCopyrightText: 2026 clemgrass */
 /* SPDX-License-Identifier: Apache-2.0 */
 
-/* Página de foto mínima. Los anchos están calcados en los `sizes` de PhotoPage. */
+/* Página de foto: la copia cuelga de una cuerda. Spec:
+   docs/specs/2026-11-29-direccion-visual.md, "Página de foto". */
 
-.photo-page {
+/* Llegar a la foto: la página nueva entra desde la derecha. */
+::view-transition-old(root) {
+  animation-name: pan-to-left;
+}
+
+::view-transition-new(root) {
+  animation-name: pan-from-right;
+}
+
+body {
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  /* La cuerda mide 100vw: con barra de scroll no debe abrir scroll horizontal. */
+  overflow-x: clip;
+}
+
+.drying-line {
   display: grid;
   justify-items: center;
-  gap: 1.5rem;
-  padding: 1.5rem 16px 0;
-}
-
-.back {
-  justify-self: start;
-  display: block;
-  padding: 0.75rem 0.5rem;
-  color: var(--graphite);
-}
-
-.back svg {
-  display: block;
-  width: 40px;
-  height: 16px;
-  overflow: visible;
-  mask: url('../assets/textures/stroke-grain.svg') 0 0 / 90px 6px;
-}
-
-.back path {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  align-content: center;
+  padding-block: 48px 24px;
 }
 
 .print {
+  /* Límite por ancho: deja lugar a la flecha a los dos lados. Calcado en los
+     `sizes` de PhotoPage. */
+  --w: calc(100vw - 2 * clamp(64px, 12vw, 160px));
+  position: relative;
+  margin: 0;
+  padding: clamp(10px, 2.2vw, 22px) clamp(10px, 2.2vw, 22px)
+    clamp(22px, 4vw, 40px);
+  background: #f3f1ec;
+  box-shadow: 0 18px 40px rgb(0 0 0 / 0.55);
+}
+
+/* La cuerda cruza la pantalla por delante del margen de arriba: la copia
+   descansa en ella. */
+.print::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: 5px;
+  left: calc(50% - 50vw);
+  width: 100vw;
+  height: 1.4px;
+  background: #b8b2a2;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.35);
+}
+
+/* Mientras carga, el color dominante y el tamaño final (--ar, .cache/photos.css):
+   la foto no salta al llegar. */
+.print picture {
   display: block;
   background: var(--ph, #000);
 }
 
 .print img {
   display: block;
-  width: min(calc(100vw - 32px), 960px);
+  width: min(var(--w), (100svh - 170px) * var(--ar, 1.5));
   height: auto;
 }
 
-.print img.portrait {
-  width: min(calc(100vw - 32px), 540px);
+/* Volver: una flecha de grafito al costado, a media altura. */
+.back {
+  position: fixed;
+  z-index: 3;
+  top: 50%;
+  left: max(8px, env(safe-area-inset-left));
+  translate: 0 -50%;
+  display: grid;
+  place-items: center;
+  width: clamp(56px, 10vw, 120px);
+  height: clamp(88px, 18vw, 180px);
+  transition: translate 0.15s ease;
+}
+
+.back svg {
+  width: 46%;
+  height: auto;
+  overflow: visible;
+  mask: url('../assets/textures/stroke-grain.svg') 0 0 / 90px 6px;
+}
+
+.back path {
+  fill: none;
+  stroke: var(--graphite);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.7;
+  transition: opacity 0.15s ease;
+}
+
+.back:focus-visible path {
+  opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .back:hover path {
+    opacity: 1;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (min-width: 641px) {
+  .back:hover {
+    translate: -4px -50%;
+  }
+}
+
+/* `.drying-line ~`: este CSS carga antes que el de base.css, así que a igual
+   especificidad ganaría el pie general. */
+.drying-line ~ .footer {
+  text-align: center;
+  padding-block: 0 1.25rem;
+}
+
+/* En pantallas chicas, la flecha baja a la esquina, donde llega el pulgar, y la
+   foto usa el ancho completo. */
+@media (max-width: 640px) {
+  .print {
+    --w: calc(100vw - 52px);
+    padding: 10px 10px 22px;
+  }
+
+  .back {
+    top: auto;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    translate: none;
+    width: 64px;
+    height: 72px;
+  }
+
+  .drying-line ~ .footer {
+    padding: 0 16px 2.25rem 80px;
+  }
 }

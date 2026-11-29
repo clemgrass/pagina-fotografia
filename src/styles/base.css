@@ -71,6 +71,45 @@ a {
   color: inherit;
 }
 
+/* Paneo entre la mesa y la foto (ADR 0009). Las dos páginas lo activan; el
+   lado lo pone la que llega (home.css y photo.css). Sin soporte, solo navega. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.26s;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  animation-fill-mode: both;
+}
+
+@keyframes pan-to-left {
+  to {
+    translate: -100% 0;
+  }
+}
+
+@keyframes pan-from-right {
+  from {
+    translate: 100% 0;
+  }
+}
+
+@keyframes pan-to-right {
+  to {
+    translate: 100% 0;
+  }
+}
+
+@keyframes pan-from-left {
+  from {
+    translate: -100% 0;
+  }
+}
+
 :focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 3px;
