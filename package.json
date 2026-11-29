@@ -24,10 +24,12 @@
     "check:photos": "node scripts/photos/originals.ts check",
     "camera:css": "node scripts/camera-css.ts",
     "perf:scroll": "node scripts/perf/scroll.ts",
+    "lint:html": "html-validate dist",
+    "lint:links": "node scripts/links.ts",
     "lint:reuse": "uvx reuse@6.3.0 lint",
     "lint:actions": "uvx zizmor@1.32.0 .github",
     "check:fast": "pnpm format:check && pnpm typecheck && pnpm test && pnpm check:photos",
-    "check": "pnpm check:fast && pnpm build && pnpm lint:reuse && pnpm lint:actions"
+    "check": "pnpm check:fast && pnpm build && pnpm lint:html && pnpm lint:links && pnpm lint:reuse && pnpm lint:actions"
   },
   "dependencies": {
     "astro": "7.4.13"
@@ -35,6 +37,8 @@
   "devDependencies": {
     "@astrojs/check": "0.9.12",
     "@types/node": "26.6.6",
+    "html-validate": "11.21.1",
+    "linkinator": "8.1.0",
     "prettier": "3.10.1",
     "prettier-plugin-astro": "1.1.2",
     "sharp": "0.35.5",
