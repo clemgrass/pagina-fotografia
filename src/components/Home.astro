@@ -2,12 +2,13 @@
 // SPDX-FileCopyrightText: 2026 clemgrass
 // SPDX-License-Identifier: Apache-2.0
 
-// Portada: el título en la primera pantalla. La mesa de luz y el visor
-// llegan en los PRs siguientes (docs/planes/2026-11-29-galeria-base.md).
+// Portada: el título en la primera pantalla y, abajo, la mesa de luz.
+// El visor (curva y cámara) llega en otro PR.
 
 import Base from '../layouts/Base.astro';
 import { type Lang, text } from '../i18n.ts';
 import { getGallery } from '../site.ts';
+import LightTable from './LightTable.astro';
 import '../styles/home.css';
 
 interface Props {
@@ -31,5 +32,6 @@ const visor = photos.find((photo) => photo.visor) ?? photos[0];
     <div class="cover">
       <h1>{t.title}</h1>
     </div>
+    <LightTable lang={lang} photos={photos} />
   </main>
 </Base>

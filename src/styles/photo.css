@@ -1,0 +1,49 @@
+/* SPDX-FileCopyrightText: 2026 clemgrass */
+/* SPDX-License-Identifier: Apache-2.0 */
+
+/* Página de foto mínima. Los anchos están calcados en los `sizes` de PhotoPage. */
+
+.photo-page {
+  display: grid;
+  justify-items: center;
+  gap: 1.5rem;
+  padding: 1.5rem 16px 0;
+}
+
+.back {
+  justify-self: start;
+  display: block;
+  padding: 0.75rem 0.5rem;
+  color: var(--graphite);
+}
+
+.back svg {
+  display: block;
+  width: 40px;
+  height: 16px;
+  overflow: visible;
+  mask: url('../assets/textures/stroke-grain.svg') 0 0 / 90px 6px;
+}
+
+.back path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.print {
+  display: block;
+  background: var(--ph, #000);
+}
+
+.print img {
+  display: block;
+  width: min(calc(100vw - 32px), 960px);
+  height: auto;
+}
+
+.print img.portrait {
+  width: min(calc(100vw - 32px), 540px);
+}
