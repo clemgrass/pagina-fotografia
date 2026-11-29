@@ -1,6 +1,15 @@
 /* SPDX-FileCopyrightText: 2026 clemgrass */
 /* SPDX-License-Identifier: Apache-2.0 */
 
+/* Volver a la mesa: la página nueva entra desde la izquierda. */
+::view-transition-old(root) {
+  animation-name: pan-to-right;
+}
+
+::view-transition-new(root) {
+  animation-name: pan-from-left;
+}
+
 /* El título, centrado en la primera pantalla. */
 .cover {
   min-height: 100svh;

@@ -99,3 +99,65 @@ Resultados del 2026-11-29 (móvil 360×800 con DPR 2; el mouse, en 1280×800):
   arrancaba 24 transiciones invisibles al prender; ahora usa `none`.
 - Sin verificar: la memoria de capas. El conteo por `LayerTree` no cambió entre los dos
   modos y no confío en esa lectura. Va en la prueba de memoria del #12.
+
+## PR 2: página de foto completa
+
+### Verificado antes de empezar
+
+- La CSP no bloquea el prefetch (pregunta del comentario del issue 11). El 2026-11-29, en
+  producción con Chrome: hover sobre un cuadro de `/en/`, clic, y la página de foto llegó
+  con `deliveryType: "navigational-prefetch"`, sin errores de CSP en la consola. No hace
+  falta una ADR.
+- La 404 ya está configurada: `scripts/wrangler.ts` exige `not_found_handling:
+"404-page"` y su test pasa. Solo falta la página.
+
+### Partición
+
+- **2a. La copia y el paneo** (~260 líneas): la copia con margen blanco, colgada de una
+  cuerda que cruza la pantalla; la flecha de grafito al costado, que en pantallas chicas
+  baja a la esquina; y el paneo con `@view-transition`.
+- **2b. Volver con la mesa prendida y la 404** (~150 líneas): `:target` en el cuadro
+  prende la mesa, el enlace "Apagar la luz de la mesa" a `#apagar` y el negativo velado
+  de la 404.
+
+### Decisiones de implementación
+
+1. **Paneo sin JS.** Las dos páginas activan `@view-transition` en `base.css`. Los
+   pseudo-elementos del paneo viven en la página que llega, así que cada una pone su lado
+   con `::view-transition-old/new(root)`: la de foto entra desde la derecha y la portada
+   desde la izquierda. El plan proponía `types` con `:active-view-transition-type()`; no
+   hizo falta, y esto es más simple. Solo `translate`, dentro de
+   `prefers-reduced-motion: no-preference`; en Firefox solo navega. Contra: cambiar de
+   idioma en la portada también panea desde la izquierda.
+2. **`<link rel="expect" href="#print" blocking="render">`** en la página de foto, para
+   que el paneo no llegue a una página en blanco. No espera los píxeles de la foto: si no
+   llegan a tiempo, se ve el color del placeholder.
+3. **Tamaño de la copia.** El ancho es el menor entre el límite por ancho y el alto
+   disponible por la proporción de la foto. `--ar` llega en `.cache/photos.css`, junto al
+   color, así que la copia tiene su tamaño desde el primer render. `sizes` usa el mismo
+   `min()` (MDN: los valores de `sizes` admiten funciones matemáticas), con la proporción
+   de cada foto. Verificado en Chromium 155: a 1920×1080 elige la variante de 1440 y no la
+   de 2043. Sin verificar en Firefox y WebKit; si no soportan `min()` ahí, usan `100vw` y
+   bajan una variante más grande, sin romperse.
+4. **Medir el clic completo**, como pide la spec: por CDP, con CPU ×6, el tiempo desde el
+   clic hasta el LCP de la página de foto, con y sin prefetch.
+
+### Medición del clic (2a)
+
+`astro preview` no aplica `_headers`, así que en local no hay `Speculation-Rules`. Para
+medir, un servidor mínimo de Node sirvió `dist/` con las cabeceras de `_headers`, leídas
+con `scripts/headers.ts`. Chromium 155 sin interfaz por CDP, 1280×800, CPU ×6 y red Slow 4G
+(150 ms, 1,6 Mbps). Hover sobre un cuadro, clic y LCP de la página de foto, tres veces cada
+modo.
+
+| Modo                             | Llegada                 | Clic → LCP de la foto |
+| -------------------------------- | ----------------------- | --------------------- |
+| Con prefetch                     | `navigational-prefetch` | 733 y 737 ms          |
+| Sin prefetch (reglas bloqueadas) | red                     | 872, 889 y 896 ms     |
+
+- El prefetch ahorra un viaje de red (~150 ms). Lo que queda es bajar la foto: el prefetch
+  trae solo el HTML.
+- En dos corridas el LCP fue el texto del pie, porque la foto no alcanzó a pintarse en la
+  ventana de medición; no entran en la tabla.
+- Idea sin decidir: la variante de 320 de la mesa ya está en caché; mostrarla bajo la
+  copia mientras llega la grande haría que el clic se sienta instantáneo en gama baja.
