@@ -2,13 +2,13 @@
 // SPDX-FileCopyrightText: 2026 clemgrass
 // SPDX-License-Identifier: Apache-2.0
 
-// Portada: el título en la primera pantalla y, abajo, la mesa de luz.
-// El visor (curva y cámara) llega en otro PR.
+// Portada: el visor (título, cámara y foto) y, abajo, la mesa de luz.
 
 import Base from '../layouts/Base.astro';
 import { type Lang, text } from '../i18n.ts';
 import { getGallery } from '../site.ts';
 import LightTable from './LightTable.astro';
+import Visor from './Visor.astro';
 import '../styles/home.css';
 
 interface Props {
@@ -18,7 +18,9 @@ interface Props {
 const { lang } = Astro.props;
 const t = text[lang];
 const photos = await getGallery();
-const visor = photos.find((photo) => photo.visor) ?? photos[0];
+// El esquema exige exactamente una foto con `visor: true` (src/photos.ts).
+const visor = photos.find((photo) => photo.visor);
+if (!visor) throw new Error('ninguna foto tiene `visor: true`');
 ---
 
 <Base
@@ -26,12 +28,10 @@ const visor = photos.find((photo) => photo.visor) ?? photos[0];
   title={t.title}
   description={t.description}
   path="/"
-  image={visor?.share ?? '/favicon.svg'}
+  image={visor.share}
 >
   <main>
-    <div class="cover">
-      <h1>{t.title}</h1>
-    </div>
+    <Visor lang={lang} photo={visor} />
     <LightTable lang={lang} photos={photos} />
   </main>
 </Base>

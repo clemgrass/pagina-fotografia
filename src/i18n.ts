@@ -15,6 +15,7 @@ export const text = {
   es: {
     title: 'Mis fotos análogas 35 mm favoritas',
     description: 'Fotos análogas en 35 mm, sobre una mesa de luz.',
+    camera: 'Cámara réflex dibujada en alambre',
     photos: 'Fotos',
     light: 'Luz de la mesa',
     turnOff: 'Apagar la luz de la mesa',
@@ -31,6 +32,7 @@ export const text = {
   en: {
     title: 'My favorite 35 mm film photos',
     description: '35 mm film photos, laid out on a light table.',
+    camera: 'Wireframe drawing of an SLR camera',
     photos: 'Photos',
     light: 'Light table',
     turnOff: 'Turn off the light table',

@@ -28,6 +28,8 @@ export interface GalleryPhoto extends Photo {
   share: string;
   /** Clase con el color dominante (scripts/photos/placeholders.ts). */
   placeholder: string;
+  /** JPEG de 24 px: la foto desenfocada del visor. */
+  thumb: string;
 }
 
 const MANIFEST = '.cache/photos.json';
@@ -59,6 +61,12 @@ export function joinGallery(
     const jpeg = sorted.filter((v) => v.format === 'jpeg');
     const smallest = jpeg[0];
     if (!smallest) throw new Error(`${photo.id}: no tiene variantes JPEG`);
+    // Un manifiesto de antes de la miniatura no la trae.
+    if (!entry.thumb) {
+      throw new Error(
+        `${photo.id}: no tiene miniatura; corre \`pnpm photos:build\``,
+      );
+    }
     const share = jpeg.find((v) => v.width >= 1200) ?? jpeg.at(-1) ?? smallest;
     return {
       ...photo,
@@ -70,6 +78,7 @@ export function joinGallery(
       src: `/photos/${smallest.file}`,
       share: `/photos/${share.file}`,
       placeholder: placeholderClass(entry.slug),
+      thumb: `/photos/${entry.thumb.file}`,
     };
   });
 }

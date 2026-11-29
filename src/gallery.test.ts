@@ -29,6 +29,12 @@ function variants(slug: string, width: number, height: number): PhotoVariants {
       { format: 'jpeg', width: w, height: h(w), file: `${slug}-${w}.x.jpg` },
       { format: 'avif', width: w, height: h(w), file: `${slug}-${w}.x.avif` },
     ]),
+    thumb: {
+      format: 'jpeg',
+      width: 24,
+      height: h(24),
+      file: `${slug}-24.x.jpg`,
+    },
   };
 }
 
@@ -52,6 +58,7 @@ describe('joinGallery', () => {
     // La del original, no la de la variante chica (480 × 320 sería 1,5).
     assert.equal(gato.ratio, 1.5004);
     assert.equal(gato.placeholder, 'ph-gato');
+    assert.equal(gato.thumb, '/photos/gato-24.x.jpg');
   });
 
   test('respeta el orden del YAML y marca las verticales', () => {
@@ -84,6 +91,14 @@ describe('joinGallery', () => {
     assert.throws(
       () => joinGallery([photo('gato')], []),
       /gato: no tiene variantes; corre `pnpm photos:build`/,
+    );
+  });
+
+  test('falla si el manifiesto es de antes de la miniatura', () => {
+    const { thumb: _, ...old } = variants('gato', 2048, 1365);
+    assert.throws(
+      () => joinGallery([photo('gato')], [old as PhotoVariants]),
+      /gato: no tiene miniatura; corre `pnpm photos:build`/,
     );
   });
 
