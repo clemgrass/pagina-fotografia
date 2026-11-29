@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
 
-import { serveDist } from './serve.ts';
+import { insideRoot, serveDist } from './serve.ts';
 
 describe('serveDist', () => {
   let root: string;
@@ -68,18 +68,40 @@ describe('serveDist', () => {
   });
 
   // node:http con `path` y no una URL: `new URL` y fetch normalizan `..`.
+  const status = (path: string) =>
+    new Promise((resolve, reject) =>
+      get({ host: '127.0.0.1', port: new URL(base).port, path }, (response) => {
+        response.resume();
+        resolve(response.statusCode);
+      }).on('error', reject),
+    );
+
   for (const path of ['/../package.json', '/%2e%2e/package.json']) {
     test(`rechaza ${path}, que sale de dist/`, async () => {
-      const status = await new Promise((resolve, reject) =>
-        get(
-          { host: '127.0.0.1', port: new URL(base).port, path },
-          (response) => {
-            response.resume();
-            resolve(response.statusCode);
-          },
-        ).on('error', reject),
-      );
-      assert.equal(status, 400);
+      assert.equal(await status(path), 400);
     });
   }
+
+  test('rechaza una ruta mal codificada y sigue sirviendo', async () => {
+    assert.equal(await status('/%E0%A4%A'), 400);
+    assert.equal(await status('/'), 200);
+  });
+});
+
+describe('insideRoot', () => {
+  test('acepta un archivo dentro de la raíz', () => {
+    assert.equal(
+      insideRoot('/srv/dist', 'en/index.html'),
+      '/srv/dist/en/index.html',
+    );
+  });
+
+  test('rechaza un archivo que resuelve fuera de la raíz', () => {
+    assert.equal(insideRoot('/srv/dist', '../package.json'), undefined);
+    assert.equal(insideRoot('/srv/dist', '../dist-vecino/x'), undefined);
+  });
+
+  test('rechaza la raíz misma', () => {
+    assert.equal(insideRoot('/srv/dist', ''), undefined);
+  });
 });

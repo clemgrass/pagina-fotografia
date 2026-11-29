@@ -7,7 +7,7 @@
 
 import { readFile } from 'node:fs/promises';
 import { createServer, type Server } from 'node:http';
-import { extname, join } from 'node:path';
+import { extname, join, resolve, sep } from 'node:path';
 
 import { headersFor, parseHeaders } from '../headers.ts';
 import { distFile } from '../smoke.ts';
@@ -23,26 +23,46 @@ const TYPES: Readonly<Record<string, string>> = {
   '.jpg': 'image/jpeg',
 };
 
+/**
+ * La ruta absoluta de `file` si queda dentro de `root`. Además de distFile:
+ * en Windows `\` también separa, y `..\` se le escaparía.
+ */
+export function insideRoot(root: string, file: string): string | undefined {
+  const base = resolve(root);
+  const full = resolve(base, file);
+  return full.startsWith(base + sep) ? full : undefined;
+}
+
+/** La ruta pedida y su archivo, o nada si está mal codificada o sale de dist/. */
+function requested(root: string, url: string) {
+  try {
+    // Sin `new URL`: normalizaría `..` antes de que distFile lo vea.
+    const path = decodeURIComponent(url.split('?')[0] ?? '/');
+    const file = insideRoot(root, distFile(path));
+    return file && { path, file };
+  } catch {
+    return undefined;
+  }
+}
+
 /** Escucha en 127.0.0.1; con el puerto 0, en uno libre. */
 export async function serveDist(root: string, port: number): Promise<Server> {
   const rules = parseHeaders(await readFile(join(root, '_headers'), 'utf8'));
   const server = createServer(async (request, response) => {
-    // Sin `new URL`: normalizaría `..` antes de que distFile lo vea.
-    const path = decodeURIComponent((request.url ?? '/').split('?')[0] ?? '/');
-    let file: string;
-    try {
-      file = distFile(path);
-    } catch {
+    const asked = requested(root, request.url ?? '/');
+    if (!asked) {
       response.writeHead(400).end();
       return;
     }
 
+    const { path } = asked;
+    let { file } = asked;
     let status = 200;
-    let body = await readFile(join(root, file)).catch(() => undefined);
+    let body = await readFile(file).catch(() => undefined);
     if (!body) {
       status = 404;
-      file = '404.html';
-      body = await readFile(join(root, file));
+      file = join(root, '404.html');
+      body = await readFile(file);
     }
     const headers = headersFor(rules, path);
     // En http://127.0.0.1 no sirve, y el navegador lo recordaría.
