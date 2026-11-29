@@ -191,6 +191,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: scale 0.25s ease;
 }
 
 /* Vertical: girada, como en un negativo real. */
@@ -227,6 +228,19 @@
   pointer-events: none;
 }
 
+/* Al pasar el mouse con la luz prendida, la foto se acerca dentro de su cuadro. */
+@media (prefers-reduced-motion: no-preference) {
+  .frame:focus-visible img {
+    scale: 1.04;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .frame:hover img {
+    scale: 1.04;
+  }
+}
+
 /* Con :has(), la mesa parte apagada y el interruptor la prende. */
 @supports selector(:has(*)) {
   .switch {
@@ -248,6 +262,12 @@
     opacity: 1;
   }
 
+  /* `none`, igual que el valor inicial: al prender, el valor no cambia y no
+     arranca una transición en cada foto. */
+  .table-zone:not(:has(#light:checked)) .frame img {
+    scale: none;
+  }
+
   .table-zone:has(#light:checked) .switch .off {
     opacity: 0;
   }
@@ -259,5 +279,77 @@
   .table-zone:has(#light:checked) .switch .indicator {
     fill: #ffb27f;
     stroke: #ffb27f;
+  }
+
+  /* Encendido de tubo: titubea a media luz y prende. Nunca baja, así que no
+     hay destellos (WCAG 2.3.1), aunque se prenda y apague rápido. */
+  @media (prefers-reduced-motion: no-preference) {
+    .table-zone:has(#light:checked) .table-light,
+    .table-zone:has(#light:checked) .table::before {
+      animation: tube 0.8s linear;
+    }
+
+    .table-zone:has(#light:checked) .frame::after {
+      animation: tube-cover 0.8s linear;
+    }
+  }
+}
+
+@keyframes tube {
+  0% {
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.45;
+  }
+  40% {
+    opacity: 0.5;
+  }
+  70%,
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes tube-cover {
+  0% {
+    opacity: 1;
+  }
+  12% {
+    opacity: 0.55;
+  }
+  40% {
+    opacity: 0.5;
+  }
+  70%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Los cuadros se posan en profundidad al entrar en pantalla, pares e impares
+   desfasados. */
+@supports (animation-timeline: view()) and (animation-range: entry) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* Longhands a propósito: el minificador juntaba `animation` con
+       `animation-timeline` en un shorthand que el navegador descarta. */
+    .film li {
+      animation-name: settle;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 80%;
+    }
+
+    .film li:nth-child(even) {
+      animation-range: entry 6% entry 86%;
+    }
+  }
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+    scale: 0.97;
   }
 }
