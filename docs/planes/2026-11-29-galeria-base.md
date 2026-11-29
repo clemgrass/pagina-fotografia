@@ -72,3 +72,30 @@ serie; cada uno se abre cuando se mergea el anterior:
 - Recorrido en 360×800 y 1280×800, en `/` y `/en/`, con capturas en la sesión: título
   centrado, sin scroll horizontal, interruptor con su estado accesible, enlace a una foto
   y vuelta.
+
+### Medición de las animaciones (1d)
+
+Método, mientras no exista la prueba del #12: Chromium 155 sin interfaz, controlado por
+CDP desde Node, con `Emulation.setCPUThrottlingRate` en 6 sobre el build servido con
+`astro preview`. Cuenta los cuadros con `requestAnimationFrame` durante cada interacción y
+repite todo con `prefers-reduced-motion: reduce`, que apaga las animaciones. La
+diferencia entre los dos modos es el costo de las animaciones. `document.getAnimations()`
+confirma que cada una corrió.
+
+Resultados del 2026-11-29 (móvil 360×800 con DPR 2; el mouse, en 1280×800):
+
+| Pieza                                       | Con movimiento            | Reducido                  |
+| ------------------------------------------- | ------------------------- | ------------------------- |
+| Prender la luz (titubeo)                    | 60 fps, peor cuadro 33 ms | 60 fps, peor cuadro 33 ms |
+| Scroll por la mesa (posado, 24 animaciones) | 61 fps, 17 ms             | 61 fps, 17 ms             |
+| Mouse sobre 12 fotos (acercamiento)         | 60 fps, 17 ms             | 60 fps, 33 ms             |
+| Píxeles decodificados                       | 8,2 MB                    | 8,2 MB                    |
+
+- El cuadro de 33 ms al prender sale en los dos modos: es el recálculo de `:has()`, no el
+  titubeo.
+- Esta medición encontró dos errores. El minificador juntaba `animation` con
+  `animation-timeline` en un shorthand que el navegador descarta, así que el posado nunca
+  corría; ahora va con longhands. Además, la regla de luz apagada fijaba `scale: 1` y
+  arrancaba 24 transiciones invisibles al prender; ahora usa `none`.
+- Sin verificar: la memoria de capas. El conteo por `LayerTree` no cambió entre los dos
+  modos y no confío en esa lectura. Va en la prueba de memoria del #12.
