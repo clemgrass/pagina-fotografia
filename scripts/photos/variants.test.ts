@@ -22,20 +22,24 @@ import { buildVariants, variantWidths } from './variants.ts';
 
 describe('variantWidths', () => {
   test('una foto horizontal de 2043 px llega hasta su ancho, sin ampliar', () => {
-    assert.deepEqual(variantWidths(2043, 1381), [480, 960, 1440, 2043]);
+    assert.deepEqual(variantWidths(2043, 1381), [320, 480, 960, 1440, 2043]);
   });
 
   test('una foto vertical se limita por su ancho', () => {
-    assert.deepEqual(variantWidths(1228, 1818), [480, 960, 1228]);
+    assert.deepEqual(variantWidths(1228, 1818), [320, 480, 960, 1228]);
   });
 
   test('ningún lado pasa de 2048 px en una foto grande', () => {
-    assert.deepEqual(variantWidths(4000, 3000), [480, 960, 1440, 2048]);
+    assert.deepEqual(variantWidths(4000, 3000), [320, 480, 960, 1440, 2048]);
     // Vertical: 1536 × 2048.
-    assert.deepEqual(variantWidths(3000, 4000), [480, 960, 1440, 1536]);
+    assert.deepEqual(variantWidths(3000, 4000), [320, 480, 960, 1440, 1536]);
   });
 
-  test('una foto más chica que 480 px queda en su tamaño', () => {
+  test('una foto entre 320 y 480 px suma su ancho después de la de 320', () => {
+    assert.deepEqual(variantWidths(400, 300), [320, 400]);
+  });
+
+  test('una foto más chica que 320 px queda en su tamaño', () => {
     assert.deepEqual(variantWidths(300, 200), [300]);
   });
 
@@ -117,6 +121,8 @@ describe('buildVariants', () => {
     assert.deepEqual(
       photo?.variants.map((v) => `${v.format} ${v.width}×${v.height}`),
       [
+        'avif 320×240',
+        'jpeg 320×240',
         'avif 480×360',
         'jpeg 480×360',
         'avif 960×720',
@@ -127,7 +133,7 @@ describe('buildVariants', () => {
         'jpeg 2048×1536',
       ],
     );
-    assert.equal(generated.length, 8);
+    assert.equal(generated.length, 10);
     for (const variant of photo?.variants ?? []) {
       const file = join(out, variant.file);
       const meta = await sharp(file).metadata();
@@ -185,7 +191,7 @@ describe('buildVariants', () => {
 
     const second = await buildVariants([join(originals, 'faro.jpg')], out);
 
-    assert.equal(first.generated.length, 6);
+    assert.equal(first.generated.length, 8);
     assert.deepEqual(second.generated, []);
     assert.deepEqual(second.removed, []);
     assert.deepEqual(second.photos, first.photos);
@@ -203,7 +209,7 @@ describe('buildVariants', () => {
 
     const second = await buildVariants([original], out);
 
-    assert.equal(second.generated.length, 4);
+    assert.equal(second.generated.length, 6);
     assert.deepEqual(second.removed.sort(), first.generated.sort());
     assert.deepEqual(readdirSync(out).sort(), second.generated.sort());
   });
@@ -218,7 +224,7 @@ describe('buildVariants', () => {
 
     const { removed } = await buildVariants([join(originals, 'faro.jpg')], out);
 
-    assert.equal(removed.length, 4);
+    assert.equal(removed.length, 6);
     assert.ok(removed.every((name) => name.startsWith('muelle-')));
   });
 
