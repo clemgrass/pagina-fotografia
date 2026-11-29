@@ -281,15 +281,41 @@
   width: calc(48 * var(--u));
   height: calc(36 * var(--u));
   --pose: translate3d(calc(-24 * var(--u)), calc(-18 * var(--u)), 0);
-  --a: 31.193%;
-  --b: 31.755%;
+  --draw: shape-eyepiece;
+}
+@keyframes shape-eyepiece {
+  0%,
+  31.193% {
+    opacity: 0;
+  }
+  31.755%,
+  52% {
+    opacity: 0.9;
+  }
+  58%,
+  100% {
+    opacity: 0;
+  }
 }
 .shape-window {
   width: calc(30 * var(--u));
   height: calc(20 * var(--u));
   --pose: translate3d(calc(-15 * var(--u)), calc(-10 * var(--u)), 0);
-  --a: 31.755%;
-  --b: 32.316%;
+  --draw: shape-window;
+}
+@keyframes shape-window {
+  0%,
+  31.755% {
+    opacity: 0;
+  }
+  32.316%,
+  59% {
+    opacity: 0.9;
+  }
+  60%,
+  100% {
+    opacity: 0;
+  }
 }
 .shape-lens-base {
   width: calc(136 * var(--u));
@@ -299,8 +325,21 @@
     calc(67 * var(--u)),
     calc(-110 * var(--u))
   );
-  --a: 32.316%;
-  --b: 32.877%;
+  --draw: shape-lens-base;
+}
+@keyframes shape-lens-base {
+  0%,
+  32.316% {
+    opacity: 0;
+  }
+  32.877%,
+  52% {
+    opacity: 0.9;
+  }
+  58%,
+  100% {
+    opacity: 0;
+  }
 }
 .shape-lens-front {
   width: calc(120 * var(--u));
@@ -310,8 +349,21 @@
     calc(75 * var(--u)),
     calc(-180 * var(--u))
   );
-  --a: 32.877%;
-  --b: 33.439%;
+  --draw: shape-lens-front;
+}
+@keyframes shape-lens-front {
+  0%,
+  32.877% {
+    opacity: 0;
+  }
+  33.439%,
+  52% {
+    opacity: 0.9;
+  }
+  58%,
+  100% {
+    opacity: 0;
+  }
 }
 .shape-dial {
   width: calc(48 * var(--u));
@@ -322,6 +374,19 @@
       calc(-79 * var(--u))
     )
     rotateX(90deg);
-  --a: 33.439%;
-  --b: 34%;
+  --draw: shape-dial;
+}
+@keyframes shape-dial {
+  0%,
+  33.439% {
+    opacity: 0;
+  }
+  34%,
+  52% {
+    opacity: 0.9;
+  }
+  58%,
+  100% {
+    opacity: 0;
+  }
 }

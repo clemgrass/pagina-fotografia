@@ -22,9 +22,20 @@ const { lang, photo } = Astro.props;
 const t = text[lang];
 const { wires, shapes } = layout(CAMERA);
 
-// El cuadro del ocular mide lo mismo que en visor.css: el ancho menos el
-// margen, hasta 1100 px.
-const sizes = '(max-width: 1132px) calc(100vw - 2rem), 1100px';
+// La curva de la portada, en el plano z = 0 de la cámara y en sus unidades:
+// rodea el título y termina en la esquina A, donde la línea empieza a dibujar.
+const CURVE =
+  'M -1400 -900 C -700 -700, 200 -620, 420 -380 C 640 -140, 720 120, 380 300 C 100 470, -160 330, -240 235';
+
+// El ancho del cuadro del ocular, igual que en visor.css. Quieto (menos
+// movimiento): el ancho menos el margen, hasta 1100 px. Con el recorrido:
+// toda la pantalla, hasta 3:2 del alto.
+const sizes = [
+  '(prefers-reduced-motion: reduce) and (max-width: 1132px) calc(100vw - 2rem)',
+  '(prefers-reduced-motion: reduce) 1100px',
+  '(max-aspect-ratio: 3/2) 100vw',
+  '150vh',
+].join(', ');
 ---
 
 <section class="visor" aria-labelledby="title">
@@ -34,6 +45,9 @@ const sizes = '(max-width: 1132px) calc(100vw - 2rem), 1100px';
     </h1>
     <div class="camera-box">
       <div class="world" role="img" aria-label={t.camera}>
+        <svg class="curve" viewBox="-1500 -1000 2400 1600" aria-hidden="true">
+          <path d={CURVE} pathLength="1"></path>
+        </svg>
         {wires.map((_, i) => (
           <i class={`wire wire-${i + 1}`} />
         ))}
@@ -44,17 +58,13 @@ const sizes = '(max-width: 1132px) calc(100vw - 2rem), 1100px';
             aria-hidden="true"
           >
             {kind === 'rect' ? (
-              <rect width={width} height={height} pathLength="1" />
+              <rect width={width} height={height} />
             ) : (
-              <circle
-                cx={width / 2}
-                cy={width / 2}
-                r={width / 2 - 1}
-                pathLength="1"
-              />
+              <circle cx={width / 2} cy={width / 2} r={width / 2 - 1} />
             )}
           </svg>
         ))}
+        <img class="eyepiece-light" src={photo.thumb} alt="" loading="lazy" />
       </div>
     </div>
     <div class="eyepiece">
