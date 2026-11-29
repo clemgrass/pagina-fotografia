@@ -1,0 +1,46 @@
+---
+// SPDX-FileCopyrightText: 2026 clemgrass
+// SPDX-License-Identifier: Apache-2.0
+
+// 404: un negativo velado, en blanco, con la flecha a la mesa. Es una sola
+// página para los dos idiomas (not_found_handling: "404-page").
+
+import Base from '../layouts/Base.astro';
+import { text } from '../i18n.ts';
+import '../styles/light-table.css';
+import '../styles/photo.css';
+import '../styles/not-found.css';
+
+const { es, en } = text;
+---
+
+<Base
+  lang="es"
+  title={`${es.notFound} · ${en.notFound}`}
+  description={es.notFound}
+  path="/"
+  image="/favicon.svg"
+  noindex
+>
+  <a class="back" href="/">
+    <svg viewBox="0 0 40 80" aria-hidden="true">
+      <path d="M34 4 L6 40 L34 76"></path>
+      <path d="M33 6 L7 40.5 L33.5 74" transform="translate(.8 .4)"></path>
+    </svg>
+    <span class="sr-only">{es.back}</span>
+  </a>
+  <main class="drying-line">
+    <h1 class="sr-only">
+      {es.notFound} · <span lang="en">{en.notFound}</span>
+    </h1>
+    <ul class="film" role="list">
+      <li>
+        <span class="frame fogged"></span>
+        <span class="edge" aria-hidden="true">
+          <span>▸404</span>
+          <span>404A</span>
+        </span>
+      </li>
+    </ul>
+  </main>
+</Base>
