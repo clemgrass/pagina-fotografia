@@ -1,0 +1,223 @@
+# SPDX-FileCopyrightText: 2026 clemgrass
+# SPDX-License-Identifier: CC-BY-4.0
+
+# Índice de fotos. El orden de este archivo es el orden de la galería.
+# Cada foto lleva título y alt en español e inglés; el build falla si falta
+# alguno. `visor: true` marca la foto del visor de la portada: una sola.
+
+- id: anden-del-metro
+  original: photos/originals/anden-del-metro.jpg
+  title:
+    es: Andén del metro
+    en: Metro platform
+  alt:
+    es: Andén vacío del metro, en blanco y negro, con un tren que pasa convertido en una estela borrosa.
+    en: An empty metro platform in black and white, with a passing train blurred into a streak of light.
+
+- id: araucaria
+  original: photos/originals/araucaria.jpg
+  title:
+    es: Araucaria
+    en: Monkey puzzle tree
+  alt:
+    es: Una araucaria alta con el tronco cubierto por una enredadera dorada, contra un cielo azul de tarde.
+    en: A tall monkey puzzle tree, its trunk covered in golden climbing vine, against a blue evening sky.
+
+- id: arbol-de-otono
+  original: photos/originals/arbol-de-otono.jpg
+  title:
+    es: Árbol de otoño
+    en: Autumn tree
+  alt:
+    es: Un árbol de hojas verdes y amarillas sobre un prado con hojas caídas, bajo un cielo azul despejado.
+    en: A tree with green and yellow leaves over a lawn scattered with fallen leaves, under a clear blue sky.
+
+- id: banca-en-el-parque
+  original: photos/originals/banca-en-el-parque.jpg
+  title:
+    es: Banca en el parque
+    en: Park bench
+  alt:
+    es: Parque en blanco y negro con una banca vacía bajo dos árboles grandes y un ciclista que empuja su bicicleta; al fondo, palmeras y una cúpula.
+    en: A park in black and white with an empty bench under two large trees and a cyclist walking a bike; palm trees and a dome in the background.
+
+- id: buganvilias
+  original: photos/originals/buganvilias.jpg
+  title:
+    es: Buganvilias
+    en: Bougainvillea
+  alt:
+    es: Primer plano en blanco y negro de buganvilias, con sus brácteas como de papel y flores diminutas al centro.
+    en: A black-and-white close-up of bougainvillea, its papery bracts around tiny flowers.
+
+- id: cruce-de-calles
+  original: photos/originals/cruce-de-calles.jpg
+  title:
+    es: Cruce de calles
+    en: Street crossing
+  alt:
+    es: Esquina de una avenida en blanco y negro, con autos y una micro movidos por la velocidad, un letrero de calle y semáforos.
+    en: A black-and-white avenue corner with cars and a bus blurred by motion, a street sign and traffic lights.
+
+- id: edificio-de-vidrio
+  original: photos/originals/edificio-de-vidrio.jpg
+  title:
+    es: Edificio de vidrio
+    en: Glass building
+  alt:
+    es: Fachada de vidrio en blanco y negro que refleja, deformado, el mural de otro edificio; a la derecha, un bloque de departamentos bajo un cielo claro.
+    en: A black-and-white glass facade reflecting a distorted mural from another building; to the right, an apartment block under a pale sky.
+
+- id: entrada-con-columnas
+  original: photos/originals/entrada-con-columnas.jpg
+  title:
+    es: Entrada con columnas
+    en: Columned entrance
+  alt:
+    es: Entrada de un edificio neoclásico en blanco y negro, entre columnas y bajo las ramas de un árbol; por la puerta abierta se ven una estatua y una reja.
+    en: The entrance of a neoclassical building in black and white, between columns and under tree branches; through the open door, a statue and an iron gate.
+
+- id: estatua-ecuestre
+  original: photos/originals/estatua-ecuestre.jpg
+  title:
+    es: Estatua ecuestre
+    en: Equestrian statue
+  alt:
+    es: 'Estatua ecuestre en blanco y negro, vista desde abajo y en diagonal: un jinete levanta el brazo sobre un caballo encabritado, frente a la fachada de un edificio.'
+    en: 'A black-and-white equestrian statue seen from below at a tilt: a rider raises an arm on a rearing horse, in front of a building facade.'
+
+- id: estatua-en-la-pileta
+  original: photos/originals/estatua-en-la-pileta.jpg
+  title:
+    es: Estatua en la pileta
+    en: Fountain statue
+  alt:
+    es: Estatua de un niño de pie al borde de una pileta, en blanco y negro, iluminada por el sol frente a un jardín en sombra.
+    en: A statue of a small boy standing at the edge of a fountain, in black and white, sunlit against a shaded garden.
+
+- id: estero-de-piedras
+  original: photos/originals/estero-de-piedras.jpg
+  title:
+    es: Estero de piedras
+    en: Stony stream
+  alt:
+    es: Agua de un estero que corre sobre piedras redondas y brillantes, con rocas grandes al fondo.
+    en: Stream water running over shiny round pebbles, with large rocks behind.
+
+- id: fachada-con-enredadera
+  original: photos/originals/fachada-con-enredadera.jpg
+  title:
+    es: Fachada con enredadera
+    en: Ivy-covered facade
+  alt:
+    es: Fachada de un edificio antiguo en blanco y negro, cubierta en parte por una enredadera, con árboles y una torre de departamentos al fondo.
+    en: The facade of an old building in black and white, partly covered in ivy, with trees and an apartment tower behind.
+
+- id: faroles-de-papel
+  original: photos/originals/faroles-de-papel.jpg
+  title:
+    es: Faroles de papel
+    en: Paper lanterns
+  alt:
+    es: Faroles de papel de distintos diseños y aves blancas de papel colgando dentro de un edificio, en blanco y negro.
+    en: Paper lanterns in different patterns and white paper birds hanging inside a building, in black and white.
+
+- id: flor-entre-hojas
+  original: photos/originals/flor-entre-hojas.jpg
+  title:
+    es: Flor entre hojas
+    en: Flower among leaves
+  alt:
+    es: Primer plano en blanco y negro de botones de flor entre hojas largas y puntiagudas, con el fondo desenfocado.
+    en: A black-and-white close-up of flower buds among long, pointed leaves, with a blurred background.
+
+- id: gato-en-el-pasto
+  original: photos/originals/gato-en-el-pasto.jpg
+  visor: true
+  title:
+    es: Gato en el pasto
+    en: Cat in the grass
+  alt:
+    es: Un gato blanco estirado de lado en el pasto, con los ojos cerrados, en blanco y negro.
+    en: A white cat stretched out on its side in the grass, eyes closed, in black and white.
+
+- id: horno-encendido
+  original: photos/originals/horno-encendido.jpg
+  title:
+    es: Horno encendido
+    en: Lit oven
+  alt:
+    es: Interior de un horno portátil con la llama encendida al fondo, visto a ras de la piedra.
+    en: Inside a portable oven with the flame burning at the back, seen at the level of the stone.
+
+- id: hotel-plaza-san-francisco
+  original: photos/originals/hotel-plaza-san-francisco.jpg
+  title:
+    es: Hotel Plaza San Francisco
+    en: Hotel Plaza San Francisco
+  alt:
+    es: Gente abrigada reunida en la vereda frente a la entrada del Hotel Plaza San Francisco, en blanco y negro.
+    en: People in winter coats gathered on the sidewalk outside the entrance of the Hotel Plaza San Francisco, in black and white.
+
+- id: iglesia-de-ladrillo
+  original: photos/originals/iglesia-de-ladrillo.jpg
+  title:
+    es: Iglesia de ladrillo
+    en: Brick church
+  alt:
+    es: Iglesia de ladrillo en blanco y negro, vista desde abajo, con un rosetón sobre la puerta, una torre en punta y araucarias a un lado.
+    en: A brick church in black and white, seen from below, with a rose window above the door, a pointed tower and monkey puzzle trees to one side.
+
+- id: membrillo
+  original: photos/originals/membrillo.jpg
+  title:
+    es: Membrillo
+    en: Quince
+  alt:
+    es: Un membrillo amarillo colgando de una rama, iluminado por el sol entre hojas verdes en sombra.
+    en: A yellow quince hanging from a branch, sunlit among shaded green leaves.
+
+- id: pasaje-con-farol
+  original: photos/originals/pasaje-con-farol.jpg
+  title:
+    es: Pasaje con farol
+    en: Lamp in the passage
+  alt:
+    es: Pasaje entre edificios en blanco y negro, con un farol en primer plano y un puente vidriado sobre un arco de fierro.
+    en: A passage between buildings in black and white, with a street lamp in the foreground and a glass skybridge over an iron arch.
+
+- id: perro-de-papel
+  original: photos/originals/perro-de-papel.jpg
+  title:
+    es: Perro de papel
+    en: Paper dog
+  alt:
+    es: Figura de un perro hecha con papel de diario, iluminada de lado sobre un fondo negro, en blanco y negro.
+    en: A dog figure made of newspaper, lit from the side against a black background, in black and white.
+
+- id: torres-de-departamentos
+  original: photos/originals/torres-de-departamentos.jpg
+  title:
+    es: Torres de departamentos
+    en: Apartment towers
+  alt:
+    es: Tres torres de departamentos en blanco y negro que se levantan sobre las copas de los árboles, contra un cielo claro.
+    en: Three apartment towers in black and white rising above the treetops against a pale sky.
+
+- id: tres-piedras
+  original: photos/originals/tres-piedras.jpg
+  title:
+    es: Tres piedras
+    en: Three stones
+  alt:
+    es: Tres piedras redondas, una café, una verde y una blanca, sobre una mesa de madera, con cactus desenfocados al fondo.
+    en: Three round stones, one brown, one green and one white, on a wooden table, with blurred cacti behind.
+
+- id: vino-y-copas
+  original: photos/originals/vino-y-copas.jpg
+  title:
+    es: Vino y copas
+    en: Wine and glasses
+  alt:
+    es: Una botella de vino tinto y copas sobre una mesa de madera al sol, con una pared blanca desenfocada al fondo.
+    en: A bottle of red wine and glasses on a sunlit wooden table, with a blurred white wall behind.

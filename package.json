@@ -18,7 +18,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "astro check",
-    "test": "node --test \"scripts/**/*.test.ts\"",
+    "test": "node --test \"{scripts,src}/**/*.test.ts\"",
     "photos:clean": "node scripts/photos/originals.ts clean",
     "photos:build": "node scripts/photos/variants.ts",
     "check:photos": "node scripts/photos/originals.ts check",
