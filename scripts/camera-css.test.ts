@@ -25,6 +25,7 @@ const shape = (extra: Partial<PlacedShape> = {}): PlacedShape => ({
   height: 20,
   from: [-15, -10, 0],
   rotateX: 0,
+  fade: [59, 60],
   start: 31.75,
   end: 32.3,
   ...extra,
@@ -71,9 +72,19 @@ describe('cameraCss', () => {
     assert.equal(
       css.split('\n')[0],
       '.shape-window { width: calc(30 * var(--u)); height: calc(20 * var(--u)); ' +
-        '--pose: translate3d(calc(-15 * var(--u)), calc(-10 * var(--u)), 0); --a: 31.75%; --b: 32.3%; }',
+        '--pose: translate3d(calc(-15 * var(--u)), calc(-10 * var(--u)), 0); --draw: shape-window; }',
     );
     assert.match(css, /\.shape-dial \{[^}]*, 0\) rotateX\(90deg\);/);
+  });
+
+  // Aparecer y desvanecerse en una sola animación de opacity: dos animaciones
+  // de la misma propiedad en un elemento sacan las dos del compositor.
+  test('cada figura trae una sola animación: aparece en su tramo y se desvanece', () => {
+    const css = cameraCss({ wires: [], shapes: [shape()] });
+    assert.equal(
+      css.split('\n')[1],
+      '@keyframes shape-window { 0%, 31.75% { opacity: 0; } 32.3%, 59% { opacity: 0.9; } 60%, 100% { opacity: 0; } }',
+    );
   });
 
   test('un número que no es finito falla en vez de escribir NaN en el CSS', () => {

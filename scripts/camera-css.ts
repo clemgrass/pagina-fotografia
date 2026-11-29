@@ -45,13 +45,22 @@ function wireRule(wire: Wire, index: number): string {
   return `.wire-${index + 1} { width: ${units(wire.length)}; --pose: ${pose}; ${span(wire)} }`;
 }
 
+/**
+ * La figura y su animación: aparece en su tramo y se desvanece con la cámara,
+ * todo en una sola animación de opacity. Dos animaciones de la misma propiedad
+ * en un elemento no corren en el compositor. visor.css la usa con `--draw`.
+ */
 function shapeRule(shape: PlacedShape): string {
   const pose =
     translate(shape.from) +
     (shape.rotateX ? ` rotateX(${shape.rotateX}deg)` : '');
+  const name = `shape-${shape.name}`;
+  const [fadeStart, fadeEnd] = shape.fade.map((n) => number(n, 3));
   return (
-    `.shape-${shape.name} { width: ${units(shape.width)}; height: ${units(shape.height)}; ` +
-    `--pose: ${pose}; ${span(shape)} }`
+    `.${name} { width: ${units(shape.width)}; height: ${units(shape.height)}; ` +
+    `--pose: ${pose}; --draw: ${name}; }\n` +
+    `@keyframes ${name} { 0%, ${number(shape.start, 3)}% { opacity: 0; } ` +
+    `${number(shape.end, 3)}%, ${fadeStart}% { opacity: 0.9; } ${fadeEnd}%, 100% { opacity: 0; } }`
   );
 }
 

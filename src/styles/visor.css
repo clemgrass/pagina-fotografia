@@ -138,3 +138,312 @@
   stroke-width: 1.2;
   vector-effect: non-scaling-stroke;
 }
+
+/* La curva y la luz del ocular solo existen con el recorrido. */
+.curve {
+  display: none;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(2400 * var(--u));
+  height: calc(1600 * var(--u));
+  transform: translate3d(calc(-1500 * var(--u)), calc(-1000 * var(--u)), 0);
+  overflow: visible;
+  pointer-events: none;
+  mask: url('../assets/textures/stroke-grain.svg') 0 0 / 90px 6px;
+}
+
+.curve path {
+  fill: none;
+  stroke: var(--graphite);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-dasharray: 1 2;
+  opacity: 0.9;
+}
+
+/* La foto vista desde lejos, en la ventana del ocular (30 × 20 unidades). */
+.eyepiece-light {
+  display: none;
+  position: absolute;
+  left: calc(-15 * var(--u));
+  top: calc(-10 * var(--u));
+  width: calc(30 * var(--u));
+  height: calc(20 * var(--u));
+  object-fit: cover;
+  opacity: 0;
+}
+
+/* El recorrido: 600svh de scroll mueven la escena, que queda fija en pantalla.
+   Solo animation-timeline con su animation-range (sin soporte parcial) y sin
+   pedir menos movimiento. Longhands: el minificador junta `animation` con
+   `animation-timeline` en un shorthand que el navegador descarta. */
+@supports (animation-timeline: scroll()) and (animation-range: 0% 100%) {
+  @media (prefers-reduced-motion: no-preference) {
+    .visor {
+      height: 600svh;
+      view-timeline: --visor block;
+    }
+
+    .scene {
+      /* El cuadro del ocular llena la pantalla hasta 3:2. --k: cuánto del
+         cuadro ocupa la cámara; --zoom: cuánto hay que acercarse para que la
+         ventana del ocular lo llene. */
+      --frame-w: min(100vw, 150svh);
+      --k: 0.5;
+      --zoom: 40;
+      --u: calc(var(--frame-w) * var(--k) / 600);
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      overflow: hidden;
+      display: block;
+      padding: 0;
+      perspective: 900px;
+    }
+
+    @media (orientation: portrait) {
+      .visor {
+        height: 500svh;
+      }
+
+      .scene {
+        --k: 0.86;
+        --zoom: 23.2558;
+      }
+    }
+
+    .visor * {
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --visor;
+    }
+
+    /* El título al centro de la pantalla; sale apenas empiezas a bajar. */
+    .title {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      min-height: 0;
+      pointer-events: none;
+      animation-name: title-out;
+      animation-range: contain 0% contain 3.5%;
+    }
+
+    /* Al cargar, la curva se dibuja alrededor del título (por tiempo, una sola
+       vez). Al bajar, se desvanece. Con el scroll todo es transform u opacity:
+       una sola animación del hilo principal atada al scroll, como un
+       stroke-dashoffset, hacía perder ~100 cuadros por pasada. */
+    .curve {
+      display: block;
+      animation-name: curve-out;
+      animation-range: contain 0.3% contain 6.5%;
+    }
+
+    .curve path {
+      animation-name: curve-in;
+      animation-duration: 1.6s;
+      animation-delay: 0.3s;
+      animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1);
+      animation-timeline: auto;
+    }
+
+    .camera-box {
+      position: absolute;
+      inset: 0;
+      width: auto;
+      height: auto;
+      perspective: none;
+      transform-style: preserve-3d;
+    }
+
+    .world {
+      top: 50%;
+      animation-name: camera;
+      animation-range: contain 0% contain 100%;
+    }
+
+    /* Cada arista crece desde su origen en su tramo (--a a --b, camera.css) y
+       todas se desvanecen al llegar al ocular (52–58 %, CAMERA.fade). */
+    .wire {
+      animation-name: draw-wire, fade-wire;
+      animation-range:
+        contain var(--a) contain var(--b),
+        contain 52% contain 58%;
+    }
+
+    /* Cada figura aparece y se desvanece en una sola animación, generada en
+       camera.css. */
+    .shape {
+      animation-name: var(--draw);
+      animation-range: contain 0% contain 100%;
+    }
+
+    .eyepiece-light {
+      display: block;
+      filter: blur(1.4px);
+      animation-name: eyepiece-light;
+      animation-range: contain 0% contain 100%;
+    }
+
+    .eyepiece {
+      position: absolute;
+      inset: 0;
+      padding: 0;
+      background: #030303;
+      animation-name: eyepiece-in;
+      animation-range: contain 0% contain 100%;
+    }
+
+    .viewfinder {
+      width: var(--frame-w);
+    }
+
+    /* Enfocas rápido, te pasas y corriges, con un leve respirar. */
+    .focus {
+      animation-name: breathe;
+      animation-range: contain 0% contain 100%;
+    }
+
+    .sharp {
+      animation-name: focus;
+      animation-range: contain 0% contain 100%;
+    }
+  }
+}
+
+@keyframes title-out {
+  to {
+    opacity: 0;
+    translate: 0 -12px;
+  }
+}
+
+@keyframes curve-in {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes curve-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* La línea crece desde un extremo (scaleX): se mueve en el compositor, sin
+   redibujar. */
+@keyframes draw-wire {
+  from {
+    transform: var(--pose) scaleX(0);
+  }
+  to {
+    transform: var(--pose) scaleX(1);
+  }
+}
+
+@keyframes fade-wire {
+  from {
+    opacity: 0.9;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* 2–34 %: la línea dibuja la cámara mientras gira. 34–42 %: queda de espaldas.
+   42–58 %: avanzas hasta el ocular y su ventana 3:2 llena el cuadro. El giro es
+   alrededor del centro de la cámara (0, 135, -55). */
+@keyframes camera {
+  0% {
+    transform: translate3d(0, 0, 0)
+      translate3d(0, calc(135 * var(--u)), calc(-55 * var(--u))) rotateX(0deg)
+      rotateY(0deg) translate3d(0, calc(-135 * var(--u)), calc(55 * var(--u)));
+    animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1);
+  }
+  9% {
+    transform: translate3d(0, calc(-100 * var(--u)), -520px)
+      translate3d(0, calc(135 * var(--u)), calc(-55 * var(--u))) rotateX(-26deg)
+      rotateY(58deg) translate3d(0, calc(-135 * var(--u)), calc(55 * var(--u)));
+    animation-timing-function: ease-in-out;
+  }
+  34% {
+    transform: translate3d(0, calc(-100 * var(--u)), -180px)
+      translate3d(0, calc(135 * var(--u)), calc(-55 * var(--u))) rotateX(-14deg)
+      rotateY(24deg) translate3d(0, calc(-135 * var(--u)), calc(55 * var(--u)));
+  }
+  42% {
+    transform: translate3d(0, calc(-100 * var(--u)), 0)
+      translate3d(0, calc(135 * var(--u)), calc(-55 * var(--u))) rotateX(0deg)
+      rotateY(0deg) translate3d(0, calc(-135 * var(--u)), calc(55 * var(--u)));
+    animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.5);
+  }
+  58%,
+  100% {
+    transform: translate3d(0, 0, calc(900px * (1 - 1 / var(--zoom))))
+      translate3d(0, calc(135 * var(--u)), calc(-55 * var(--u))) rotateX(0deg)
+      rotateY(0deg) translate3d(0, calc(-135 * var(--u)), calc(55 * var(--u)));
+  }
+}
+
+@keyframes eyepiece-light {
+  0%,
+  44% {
+    opacity: 0;
+  }
+  54%,
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes eyepiece-in {
+  0%,
+  57% {
+    opacity: 0;
+  }
+  58.5%,
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes focus {
+  0%,
+  62% {
+    opacity: 0;
+  }
+  67% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  75% {
+    opacity: 0.6;
+  }
+  84%,
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes breathe {
+  0%,
+  62% {
+    scale: 1;
+  }
+  67% {
+    scale: 1.014;
+  }
+  75% {
+    scale: 0.992;
+  }
+  84%,
+  100% {
+    scale: 1;
+  }
+}

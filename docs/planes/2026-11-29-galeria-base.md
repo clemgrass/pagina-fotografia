@@ -243,16 +243,49 @@ en la misma sesión.
   usuario el 2026-11-29): el script de fotos no lee el YAML y saber cuál es la del visor
   pedía una dependencia nueva. Son ~500 B por foto; solo se baja la del visor.
 
+### 3c: todo en el compositor
+
+Decidido por el usuario el 2026-11-29, después de verlo en local.
+
+La traza de Chrome dice, por animación, si corre en el compositor y por qué no
+(`compositeFailed` en los eventos `Animation`). De ~100, solo 12 no corrían: las que
+animan `stroke-dashoffset` (la salida de la curva y el dibujo de las 5 figuras) y la
+opacity de esas figuras, arrastrada porque compartía el elemento (código 64,
+`TargetHasIncompatibleAnimations`). Basta una animación del hilo principal atada al
+scroll para que cada cuadro la espere: por eso quitar piezas de a una ahorraba poco.
+
+| Sitio (5 corridas, CPU ×6, 1280×800, GPU real) | Cuadros perdidos |
+| ---------------------------------------------- | ---------------- |
+| Control: visor oculto                          | 1                |
+| Igual al prototipo                             | 101–102          |
+| Sin esas 12 animaciones                        | 1                |
+| Figuras con dos animaciones de opacity         | 85               |
+| **Todo en el compositor** (con CPU ×1: 0)      | **1**            |
+
+Cambia la spec en dos detalles:
+
+- Al bajar, la curva se desvanece en vez de recoger su cola hacia la cámara. Al cargar
+  se dibuja igual (por tiempo, no por scroll).
+- Las 5 figuras aparecen con un fundido en vez de dibujarse. Cada una tiene una sola
+  animación de opacity (aparecer y desvanecerse), generada en `camera.css`: dos de la
+  misma propiedad en un elemento no corren en el compositor.
+
+Las 30 aristas se siguen dibujando como serpiente con `scaleX`.
+
 ### Pendiente
 
 - Remedir 1d y 2a con la GPU real; solo pueden mejorar.
-- **Carga inicial con el visor** (medida en 3b, mismo método que el punto 6 del PR 1):
-  266,2 KB en 360×800, contra 193,2 KB antes. `loading="lazy"` baja igual la foto del
-  visor (960 AVIF, 88 KB), porque queda a ~1200 px del borde. En 3c será peor: el ocular
-  vive en la escena fija, arriba, y el navegador lo da por visible. Propuesta para 3c:
-  `display: none` en el ocular hasta la mitad del recorrido (las animaciones pueden
-  cambiar `display`; una imagen lazy sin mostrar no se baja), con la miniatura cubriendo
-  la espera. Medirlo; el peor caso de Lighthouse ya rondaba los 334 KB sin el visor.
+- **Carga inicial con el visor** (mismo método que el punto 6 del PR 1, 360×800):
+  - 3b, quieto: 266,2 KB, contra 193,2 KB antes. `loading="lazy"` baja la foto del visor
+    (960 AVIF, 88 KB) porque queda a ~1200 px del borde.
+  - 3c, con el recorrido: **164,3 KB**. La foto del visor se baja igual (el ocular vive en
+    la escena fija), pero el visor mide 500–600svh y aleja la mesa: sus fotos de 320 ya
+    no entran.
+  - Por eso no se hizo el `display: none` del ocular que se había propuesto: el
+    presupuesto tiene margen, y con él la foto se bajaría justo al enfocar.
+  - Menos movimiento (sin recorrido) queda en 266,2 KB.
+- **Móvil con trazas** (360×800, DPR 2, CPU ×6, GPU real, 5 corridas): 0 cuadros
+  perdidos; control, 1.
 
 ### 3a: notas
 

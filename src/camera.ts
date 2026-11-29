@@ -9,16 +9,14 @@
 /** x, y, z en unidades de la cámara (1 = ancho de la cámara / 600). y crece hacia abajo, como en CSS. */
 export type Point = readonly [number, number, number];
 
-/** Figura plana que se dibuja al final. Un rectángulo parte en su esquina superior izquierda. */
-export type Shape =
-  | { name: string; kind: 'rect'; at: Point; width: number; height: number }
-  | {
-      name: string;
-      kind: 'circle';
-      center: Point;
-      r: number;
-      facing: 'z' | 'y';
-    };
+/**
+ * Figura plana que aparece al final. Un rectángulo parte en su esquina superior
+ * izquierda. `fade`: su propio tramo para desvanecerse, si no es el de la cámara.
+ */
+export type Shape = { name: string; fade?: readonly [number, number] } & (
+  | { kind: 'rect'; at: Point; width: number; height: number }
+  | { kind: 'circle'; center: Point; r: number; facing: 'z' | 'y' }
+);
 
 export interface Model {
   points: Readonly<Record<string, Point>>;
@@ -29,6 +27,8 @@ export interface Model {
   tangents: readonly (readonly [Point, Point])[];
   /** Porcentaje del recorrido del visor en que la línea dibuja la cámara. */
   draw: readonly [number, number];
+  /** Porcentaje en que la cámara se desvanece, al llegar al ocular. */
+  fade: readonly [number, number];
 }
 
 export interface Pose {
@@ -56,6 +56,8 @@ export interface PlacedShape extends Span {
   from: Point;
   /** 90 para un círculo que mira hacia arriba (el dial). */
   rotateX: number;
+  /** Desde y hasta qué porcentaje se desvanece. */
+  fade: readonly [number, number];
 }
 
 /** Cada figura pesa lo mismo que una arista de este largo. */
@@ -81,7 +83,7 @@ export function pose(from: Point, to: Point): Pose {
   };
 }
 
-function placeShape(shape: Shape): Omit<PlacedShape, keyof Span> {
+function placeShape(shape: Shape): Omit<PlacedShape, keyof Span | 'fade'> {
   if (shape.kind === 'rect') {
     const { name, at, width, height } = shape;
     return { name, kind: 'rect', width, height, from: at, rotateX: 0 };
@@ -137,10 +139,16 @@ export function layout(model: Model): { wires: Wire[]; shapes: PlacedShape[] } {
       end: last,
     })),
   ];
-  const shapes = model.shapes.map((shape) => ({
-    ...placeShape(shape),
-    ...span(SHAPE_WEIGHT),
-  }));
+  const shapes = model.shapes.map((shape) => {
+    const placed = { ...placeShape(shape), ...span(SHAPE_WEIGHT) };
+    const fade = shape.fade ?? model.fade;
+    if (fade[0] < placed.end) {
+      throw new Error(
+        `${shape.name} se desvanece en ${fade[0]} %, antes de terminar de dibujarse`,
+      );
+    }
+    return { ...placed, fade };
+  });
   return { wires, shapes };
 }
 
@@ -209,7 +217,15 @@ export const CAMERA: Model = {
       height: 36,
     },
     // 3:2, como el cuadro de la foto: al llegar, calza exacto.
-    { name: 'window', kind: 'rect', at: [-15, -10, 0], width: 30, height: 20 },
+    // Se queda hasta que la foto la llena.
+    {
+      name: 'window',
+      kind: 'rect',
+      at: [-15, -10, 0],
+      width: 30,
+      height: 20,
+      fade: [59, 60],
+    },
     {
       name: 'lens-base',
       kind: 'circle',
@@ -244,4 +260,5 @@ export const CAMERA: Model = {
     ],
   ],
   draw: [5.5, 34],
+  fade: [52, 58],
 };
