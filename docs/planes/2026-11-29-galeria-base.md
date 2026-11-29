@@ -239,9 +239,20 @@ en la misma sesión.
 - **Meta: ≤ 30 cuadros perdidos por pasada** en escritorio, en esta máquina (control: 4,
   prototipo: ~90). Si no se alcanza con los pasos 1–3, se vuelve a decidir.
 
+- **Miniatura de 24 px para todas las fotos**, no solo la del visor (decidido por el
+  usuario el 2026-11-29): el script de fotos no lee el YAML y saber cuál es la del visor
+  pedía una dependencia nueva. Son ~500 B por foto; solo se baja la del visor.
+
 ### Pendiente
 
 - Remedir 1d y 2a con la GPU real; solo pueden mejorar.
+- **Carga inicial con el visor** (medida en 3b, mismo método que el punto 6 del PR 1):
+  266,2 KB en 360×800, contra 193,2 KB antes. `loading="lazy"` baja igual la foto del
+  visor (960 AVIF, 88 KB), porque queda a ~1200 px del borde. En 3c será peor: el ocular
+  vive en la escena fija, arriba, y el navegador lo da por visible. Propuesta para 3c:
+  `display: none` en el ocular hasta la mitad del recorrido (las animaciones pueden
+  cambiar `display`; una imagen lazy sin mostrar no se baja), con la miniatura cubriendo
+  la espera. Medirlo; el peor caso de Lighthouse ya rondaba los 334 KB sin el visor.
 
 ### 3a: notas
 

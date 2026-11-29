@@ -1,0 +1,97 @@
+---
+// SPDX-FileCopyrightText: 2026 clemgrass
+// SPDX-License-Identifier: Apache-2.0
+
+// Visor de la portada, quieto: el título, la cámara armada en alambre 3D y la
+// foto enfocada en el ocular. Es lo que se ve sin `animation-timeline` o con
+// menos movimiento; el recorrido con scroll llega en otro PR.
+
+import { CAMERA, layout } from '../camera.ts';
+import type { GalleryPhoto } from '../gallery.ts';
+import { type Lang, text } from '../i18n.ts';
+import '../../.cache/photos.css';
+import '../styles/camera.css';
+import '../styles/visor.css';
+
+interface Props {
+  lang: Lang;
+  photo: GalleryPhoto;
+}
+
+const { lang, photo } = Astro.props;
+const t = text[lang];
+const { wires, shapes } = layout(CAMERA);
+
+// El cuadro del ocular mide lo mismo que en visor.css: el ancho menos el
+// margen, hasta 1100 px.
+const sizes = '(max-width: 1132px) calc(100vw - 2rem), 1100px';
+---
+
+<section class="visor" aria-labelledby="title">
+  <div class="scene">
+    <h1 class="title" id="title">
+      {t.title}
+    </h1>
+    <div class="camera-box">
+      <div class="world" role="img" aria-label={t.camera}>
+        {wires.map((_, i) => (
+          <i class={`wire wire-${i + 1}`} />
+        ))}
+        {shapes.map(({ name, kind, width, height }) => (
+          <svg
+            class={`shape shape-${name}`}
+            viewBox={`0 0 ${width} ${height}`}
+            aria-hidden="true"
+          >
+            {kind === 'rect' ? (
+              <rect width={width} height={height} pathLength="1" />
+            ) : (
+              <circle
+                cx={width / 2}
+                cy={width / 2}
+                r={width / 2 - 1}
+                pathLength="1"
+              />
+            )}
+          </svg>
+        ))}
+      </div>
+    </div>
+    <div class="eyepiece">
+      <div class={`viewfinder ${photo.placeholder}`}>
+        <div class="focus">
+          <img
+            class="blurred"
+            src={photo.thumb}
+            width="24"
+            height={Math.round(24 / photo.ratio)}
+            alt=""
+            loading="lazy"
+          />
+          <picture>
+            <source
+              type="image/avif"
+              srcset={photo.srcset.avif}
+              sizes={sizes}
+            />
+            <img
+              class="sharp"
+              src={photo.src}
+              srcset={photo.srcset.jpeg}
+              sizes={sizes}
+              width={photo.width}
+              height={photo.height}
+              alt={photo.alt[lang]}
+              loading="lazy"
+            />
+          </picture>
+        </div>
+        <div class="vignette"></div>
+        <svg class="marks" viewBox="0 0 300 200" aria-hidden="true">
+          <path d="M14 30 V14 H34 M266 14 H286 V30 M286 170 V186 H266 M34 186 H14 V170"></path>
+          <path d="M138 92 V88 H143 M157 88 H162 V92 M162 108 V112 H157 M143 112 H138 V108"></path>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>

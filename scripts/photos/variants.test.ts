@@ -133,8 +133,12 @@ describe('buildVariants', () => {
         'jpeg 2048×1536',
       ],
     );
-    assert.equal(generated.length, 10);
-    for (const variant of photo?.variants ?? []) {
+    // 10 variantes más la miniatura.
+    assert.equal(generated.length, 11);
+    for (const variant of [
+      ...(photo?.variants ?? []),
+      ...(photo ? [photo.thumb] : []),
+    ]) {
       const file = join(out, variant.file);
       const meta = await sharp(file).metadata();
       assert.equal(meta.format, variant.format === 'avif' ? 'heif' : 'jpeg');
@@ -150,6 +154,34 @@ describe('buildVariants', () => {
         assert.deepEqual(findMetadata(readFileSync(file)), [], variant.file);
       }
     }
+  });
+
+  test('genera una miniatura JPEG de 24 px, aparte de las variantes', async () => {
+    await solidJpeg(join(originals, 'gato.jpg'), 2043, 1381, [90, 140, 200]);
+
+    const { photos } = await buildVariants([join(originals, 'gato.jpg')], out);
+
+    const thumb = photos[0]?.thumb;
+    assert.deepEqual(
+      [thumb?.format, thumb?.width, thumb?.height],
+      ['jpeg', 24, 16],
+    );
+    assert.match(thumb?.file ?? '', /^gato-24\.[0-9a-f]{10}\.jpg$/);
+    const meta = await sharp(join(out, thumb?.file ?? '')).metadata();
+    assert.deepEqual([meta.width, meta.height], [24, 16]);
+    // Fuera de las variantes: no entra al srcset ni cambia la más chica.
+    assert.ok(photos[0]?.variants.every((v) => v.width >= 320));
+  });
+
+  test('la miniatura de una foto vertical mide 24 px de ancho', async () => {
+    await solidJpeg(join(originals, 'flor.jpg'), 1228, 1813, [90, 140, 200]);
+
+    const { photos } = await buildVariants([join(originals, 'flor.jpg')], out);
+
+    assert.deepEqual(
+      [photos[0]?.thumb.width, photos[0]?.thumb.height],
+      [24, 35],
+    );
   });
 
   test('convierte a sRGB un original con perfil Display P3', async () => {
@@ -191,7 +223,7 @@ describe('buildVariants', () => {
 
     const second = await buildVariants([join(originals, 'faro.jpg')], out);
 
-    assert.equal(first.generated.length, 8);
+    assert.equal(first.generated.length, 9);
     assert.deepEqual(second.generated, []);
     assert.deepEqual(second.removed, []);
     assert.deepEqual(second.photos, first.photos);
@@ -209,7 +241,7 @@ describe('buildVariants', () => {
 
     const second = await buildVariants([original], out);
 
-    assert.equal(second.generated.length, 6);
+    assert.equal(second.generated.length, 7);
     assert.deepEqual(second.removed.sort(), first.generated.sort());
     assert.deepEqual(readdirSync(out).sort(), second.generated.sort());
   });
@@ -224,7 +256,7 @@ describe('buildVariants', () => {
 
     const { removed } = await buildVariants([join(originals, 'faro.jpg')], out);
 
-    assert.equal(removed.length, 6);
+    assert.equal(removed.length, 7);
     assert.ok(removed.every((name) => name.startsWith('muelle-')));
   });
 

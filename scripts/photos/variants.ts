@@ -32,6 +32,9 @@ export const MANIFEST = '.cache/photos.json';
 // la mesa de luz en un celular (ADR 0021).
 export const WIDTHS = [320, 480, 960, 1440, 2048] as const;
 const MAX_SIDE = 2048;
+// Miniatura estirada con blur: la foto desenfocada del visor. Va aparte de las
+// variantes, para no entrar al srcset. El ancho va en el nombre del archivo.
+const THUMB_WIDTH = 24;
 
 // Calidades elegidas a la vista el 2026-11-27 (ADR 0004), con recortes al
 // 100 % de banca-en-el-parque, flor-entre-hojas y membrillo: AVIF 70 y JPEG 90
@@ -59,6 +62,8 @@ export interface PhotoVariants {
   /** Color dominante en hex, para el placeholder. */
   color: string;
   variants: Variant[];
+  /** JPEG de 24 px de ancho. */
+  thumb: Variant;
 }
 
 export interface BuildResult {
@@ -116,9 +121,15 @@ async function buildPhoto(
       file: `${slug}-${w}.${hash}.${format === 'jpeg' ? 'jpg' : format}`,
     })),
   );
+  const thumb: Variant = {
+    format: 'jpeg',
+    width: THUMB_WIDTH,
+    height: Math.round((THUMB_WIDTH * height) / width),
+    file: `${slug}-${THUMB_WIDTH}.${hash}.jpg`,
+  };
 
   await Promise.all(
-    variants
+    [...variants, thumb]
       .filter(({ file }) => !existsSync(join(outDir, file)))
       .map(async ({ format, width: w, height: h, file }) => {
         // Se escribe aparte y se renombra: una corrida cortada no deja un
@@ -139,6 +150,7 @@ async function buildPhoto(
     height,
     color: `#${hex(r)}${hex(g)}${hex(b)}`,
     variants,
+    thumb,
   };
 }
 
@@ -165,7 +177,7 @@ export async function buildVariants(
   }
 
   const expected = new Set(
-    photos.flatMap((p) => p.variants.map((v) => v.file)),
+    photos.flatMap((p) => [...p.variants, p.thumb].map((v) => v.file)),
   );
   const removed = (await readdir(outDir)).filter((name) => !expected.has(name));
   await Promise.all(removed.map((name) => rm(join(outDir, name))));

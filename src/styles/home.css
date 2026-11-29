@@ -9,20 +9,3 @@
 ::view-transition-new(root) {
   animation-name: pan-from-left;
 }
-
-/* El título, centrado en la primera pantalla. */
-.cover {
-  min-height: 100svh;
-  display: grid;
-  place-items: center;
-  padding-inline: max(1rem, env(safe-area-inset-left));
-}
-
-.cover h1 {
-  max-width: 68.75rem;
-  margin: 0;
-  text-align: center;
-  font: 400 clamp(1.625rem, 4.4vw, 3.25rem) / 1.08 var(--display);
-  letter-spacing: -0.02em;
-  text-wrap: balance;
-}
