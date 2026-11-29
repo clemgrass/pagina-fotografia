@@ -1,0 +1,58 @@
+---
+// SPDX-FileCopyrightText: 2026 clemgrass
+// SPDX-License-Identifier: Apache-2.0
+
+// Página de una foto, mínima: la foto, su título para lectores de pantalla y
+// la flecha de vuelta a su cuadro en la mesa. La copia colgada y el paneo
+// llegan en el PR siguiente.
+
+import type { GalleryPhoto } from '../gallery.ts';
+import Base from '../layouts/Base.astro';
+import { type Lang, prefix, text } from '../i18n.ts';
+import '../styles/photo.css';
+
+interface Props {
+  lang: Lang;
+  photo: GalleryPhoto;
+}
+
+const { lang, photo } = Astro.props;
+const t = text[lang];
+const title = photo.title[lang];
+
+// Calcados del ancho de .print img en photo.css.
+const sizes = photo.portrait
+  ? '(max-width: 572px) calc(100vw - 32px), 540px'
+  : '(max-width: 992px) calc(100vw - 32px), 960px';
+---
+
+<Base
+  lang={lang}
+  title={`${title} · clemgrass`}
+  description={photo.alt[lang]}
+  path={`/${photo.id}/`}
+  image={photo.share}
+>
+  <main class="photo-page">
+    <a class="back" href={`${prefix(lang)}/#c-${photo.id}`}>
+      <svg viewBox="0 0 40 16" aria-hidden="true">
+        <path d="M39 8 H2 M9 1 L2 8 L9 15"></path>
+      </svg>
+      <span class="sr-only">{t.back}</span>
+    </a>
+    <h1 class="sr-only">{title}</h1>
+    <picture class:list={['print', photo.placeholder]}>
+      <source type="image/avif" srcset={photo.srcset.avif} sizes={sizes} />
+      <img
+        class:list={{ portrait: photo.portrait }}
+        src={photo.src}
+        srcset={photo.srcset.jpeg}
+        sizes={sizes}
+        width={photo.width}
+        height={photo.height}
+        alt={photo.alt[lang]}
+        fetchpriority="high"
+      />
+    </picture>
+  </main>
+</Base>

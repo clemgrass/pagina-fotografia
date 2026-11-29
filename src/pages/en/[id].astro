@@ -1,0 +1,20 @@
+---
+// SPDX-FileCopyrightText: 2026 clemgrass
+// SPDX-License-Identifier: Apache-2.0
+
+import type { GetStaticPaths } from 'astro';
+
+import PhotoPage from '../../components/PhotoPage.astro';
+import type { GalleryPhoto } from '../../gallery.ts';
+import { getGallery } from '../../site.ts';
+
+export const getStaticPaths = (async () =>
+  (await getGallery()).map((photo) => ({
+    params: { id: photo.id },
+    props: { photo },
+  }))) satisfies GetStaticPaths;
+
+const { photo } = Astro.props as { photo: GalleryPhoto };
+---
+
+<PhotoPage lang="en" photo={photo} />

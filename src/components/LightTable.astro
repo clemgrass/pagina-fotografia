@@ -1,0 +1,95 @@
+---
+// SPDX-FileCopyrightText: 2026 clemgrass
+// SPDX-License-Identifier: Apache-2.0
+
+// Mesa de luz: película de 35 mm que se corta sola según el ancho, con un
+// interruptor que la prende. Sin JS: :has() lee el checkbox.
+
+import type { GalleryPhoto } from '../gallery.ts';
+import { type Lang, prefix, text } from '../i18n.ts';
+import '../../.cache/photos.css';
+import '../styles/light-table.css';
+
+interface Props {
+  lang: Lang;
+  photos: GalleryPhoto[];
+}
+
+const { lang, photos } = Astro.props;
+const t = text[lang];
+
+// Calcados del ancho de .frame en light-table.css: clamp(124px, 15vw, 168px).
+// Una vertical va girada y su ancho real es 2/3 del cuadro.
+const SIZES = {
+  landscape: '(max-width: 826px) 124px, (max-width: 1119px) 15vw, 168px',
+  portrait: '(max-width: 826px) 83px, (max-width: 1119px) 10vw, 112px',
+};
+---
+
+<section class="table-zone" aria-labelledby="t-photos">
+  <h2 id="t-photos" class="sr-only">
+    {t.photos}
+  </h2>
+  <div class="table-top">
+    <label class="switch">
+      <input type="checkbox" id="light" role="switch" />
+      <span class="sr-only">{t.light}</span>
+      <svg viewBox="0 0 48 78" aria-hidden="true">
+        <rect x="2" y="2" width="44" height="74" rx="5"></rect>
+        <circle cx="24" cy="8" r="1.4"></circle>
+        <circle cx="24" cy="70" r="1.4"></circle>
+        <rect x="12" y="15" width="24" height="48" rx="2"></rect>
+        <path d="M12 39 H36"></path>
+        <g class="off">
+          <path d="M14 60 L20 43 M19 60 L25 43 M24 60 L30 43 M29 60 L34 46"></path>
+          <path d="M12 15 L9 12 M36 15 L39 12"></path>
+        </g>
+        <g class="on">
+          <path d="M14 35 L20 18 M19 35 L25 18 M24 35 L30 18 M29 35 L34 21"></path>
+          <path d="M12 63 L9 66 M36 63 L39 66"></path>
+        </g>
+        <circle class="indicator" cx="24" cy="27" r="2.6"></circle>
+      </svg>
+    </label>
+  </div>
+  <div class="table">
+    <div class="table-light" aria-hidden="true"></div>
+    <ul class="film" role="list">
+      {photos.map((photo, i) => (
+        <li>
+          <a
+            class:list={[
+              'frame',
+              photo.placeholder,
+              { portrait: photo.portrait },
+            ]}
+            id={`c-${photo.id}`}
+            href={`${prefix(lang)}/${photo.id}/`}
+          >
+            <picture>
+              <source
+                type="image/avif"
+                srcset={photo.srcset.avif}
+                sizes={photo.portrait ? SIZES.portrait : SIZES.landscape}
+              />
+              <img
+                src={photo.src}
+                srcset={photo.srcset.jpeg}
+                sizes={photo.portrait ? SIZES.portrait : SIZES.landscape}
+                width={photo.width}
+                height={photo.height}
+                alt={photo.title[lang]}
+                loading="lazy"
+                decoding="async"
+              />
+            </picture>
+          </a>
+          <span class="edge" aria-hidden="true">
+            <span>▸{i + 1}</span>
+            <span>{i + 1}A</span>
+          </span>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
