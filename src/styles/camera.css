@@ -1,0 +1,327 @@
+/* SPDX-FileCopyrightText: 2026 clemgrass */
+/* SPDX-License-Identifier: Apache-2.0 */
+
+/* Generado por scripts/camera-css.ts desde src/camera.ts: no lo edites a mano.
+   1 unidad = var(--u). --a y --b: el tramo del visor en que se dibuja la pieza. */
+.wire-1 {
+  width: calc(480 * var(--u));
+  --pose: translate3d(calc(-240 * var(--u)), calc(235 * var(--u)), 0)
+    rotateY(0deg) rotateZ(0deg);
+  --a: 5.5%;
+  --b: 7.745%;
+}
+.wire-2 {
+  width: calc(200 * var(--u));
+  --pose: translate3d(calc(240 * var(--u)), calc(235 * var(--u)), 0)
+    rotateY(0deg) rotateZ(-90deg);
+  --a: 7.745%;
+  --b: 8.681%;
+}
+.wire-3 {
+  width: calc(480 * var(--u));
+  --pose: translate3d(calc(240 * var(--u)), calc(35 * var(--u)), 0)
+    rotateY(180deg) rotateZ(0deg);
+  --a: 8.681%;
+  --b: 10.926%;
+}
+.wire-4 {
+  width: calc(200 * var(--u));
+  --pose: translate3d(calc(-240 * var(--u)), calc(35 * var(--u)), 0)
+    rotateY(0deg) rotateZ(90deg);
+  --a: 10.926%;
+  --b: 11.862%;
+}
+.wire-5 {
+  width: calc(110 * var(--u));
+  --pose: translate3d(calc(-240 * var(--u)), calc(235 * var(--u)), 0)
+    rotateY(90deg) rotateZ(0deg);
+  --a: 11.862%;
+  --b: 12.376%;
+}
+.wire-6 {
+  width: calc(480 * var(--u));
+  --pose: translate3d(
+      calc(-240 * var(--u)),
+      calc(235 * var(--u)),
+      calc(-110 * var(--u))
+    )
+    rotateY(0deg) rotateZ(0deg);
+  --a: 12.376%;
+  --b: 14.621%;
+}
+.wire-7 {
+  width: calc(200 * var(--u));
+  --pose: translate3d(
+      calc(240 * var(--u)),
+      calc(235 * var(--u)),
+      calc(-110 * var(--u))
+    )
+    rotateY(0deg) rotateZ(-90deg);
+  --a: 14.621%;
+  --b: 15.557%;
+}
+.wire-8 {
+  width: calc(480 * var(--u));
+  --pose: translate3d(
+      calc(240 * var(--u)),
+      calc(35 * var(--u)),
+      calc(-110 * var(--u))
+    )
+    rotateY(180deg) rotateZ(0deg);
+  --a: 15.557%;
+  --b: 17.802%;
+}
+.wire-9 {
+  width: calc(200 * var(--u));
+  --pose: translate3d(
+      calc(-240 * var(--u)),
+      calc(35 * var(--u)),
+      calc(-110 * var(--u))
+    )
+    rotateY(0deg) rotateZ(90deg);
+  --a: 17.802%;
+  --b: 18.738%;
+}
+.wire-10 {
+  width: calc(480 * var(--u));
+  --pose: translate3d(
+      calc(-240 * var(--u)),
+      calc(235 * var(--u)),
+      calc(-110 * var(--u))
+    )
+    rotateY(0deg) rotateZ(0deg);
+  --a: 18.738%;
+  --b: 20.983%;
+}
+.wire-11 {
+  width: calc(110 * var(--u));
+  --pose: translate3d(
+      calc(240 * var(--u)),
+      calc(235 * var(--u)),
+      calc(-110 * var(--u))
+    )
+    rotateY(-90deg) rotateZ(0deg);
+  --a: 20.983%;
+  --b: 21.497%;
+}
+.wire-12 {
+  width: calc(200 * var(--u));
+  --pose: translate3d(calc(240 * var(--u)), calc(235 * var(--u)), 0)
+    rotateY(0deg) rotateZ(-90deg);
+  --a: 21.497%;
+  --b: 22.433%;
+}
+.wire-13 {
+  width: calc(110 * var(--u));
+  --pose: translate3d(calc(240 * var(--u)), calc(35 * var(--u)), 0)
+    rotateY(90deg) rotateZ(0deg);
+  --a: 22.433%;
+  --b: 22.948%;
+}
+.wire-14 {
+  width: calc(480 * var(--u));
+  --pose: translate3d(
+      calc(240 * var(--u)),
+      calc(35 * var(--u)),
+      calc(-110 * var(--u))
+    )
+    rotateY(180deg) rotateZ(0deg);
+  --a: 22.948%;
+  --b: 25.193%;
+}
+.wire-15 {
+  width: calc(110 * var(--u));
+  --pose: translate3d(
+      calc(-240 * var(--u)),
+      calc(35 * var(--u)),
+      calc(-110 * var(--u))
+    )
+    rotateY(-90deg) rotateZ(0deg);
+  --a: 25.193%;
+  --b: 25.707%;
+}
+.wire-16 {
+  width: calc(160 * var(--u));
+  --pose: translate3d(calc(-240 * var(--u)), calc(35 * var(--u)), 0)
+    rotateY(0deg) rotateZ(0deg);
+  --a: 25.707%;
+  --b: 26.456%;
+}
+.wire-17 {
+  width: calc(76.97 * var(--u));
+  --pose: translate3d(calc(-80 * var(--u)), calc(35 * var(--u)), 0)
+    rotateY(0deg) rotateZ(-65.433deg);
+  --a: 26.456%;
+  --b: 26.856%;
+}
+.wire-18 {
+  width: calc(96 * var(--u));
+  --pose: translate3d(calc(-48 * var(--u)), calc(-35 * var(--u)), 0)
+    rotateY(0deg) rotateZ(0deg);
+  --a: 26.816%;
+  --b: 27.265%;
+}
+.wire-19 {
+  width: calc(76.97 * var(--u));
+  --pose: translate3d(calc(48 * var(--u)), calc(-35 * var(--u)), 0)
+    rotateY(0deg) rotateZ(65.433deg);
+  --a: 27.265%;
+  --b: 27.665%;
+}
+.wire-20 {
+  width: calc(85 * var(--u));
+  --pose: translate3d(calc(80 * var(--u)), calc(35 * var(--u)), 0)
+    rotateY(90deg) rotateZ(0deg);
+  --a: 27.625%;
+  --b: 28.025%;
+}
+.wire-21 {
+  width: calc(76.97 * var(--u));
+  --pose: translate3d(
+      calc(80 * var(--u)),
+      calc(35 * var(--u)),
+      calc(-85 * var(--u))
+    )
+    rotateY(180deg) rotateZ(-65.433deg);
+  --a: 28.022%;
+  --b: 28.422%;
+}
+.wire-22 {
+  width: calc(96 * var(--u));
+  --pose: translate3d(
+      calc(48 * var(--u)),
+      calc(-35 * var(--u)),
+      calc(-85 * var(--u))
+    )
+    rotateY(180deg) rotateZ(0deg);
+  --a: 28.382%;
+  --b: 28.832%;
+}
+.wire-23 {
+  width: calc(76.97 * var(--u));
+  --pose: translate3d(
+      calc(-48 * var(--u)),
+      calc(-35 * var(--u)),
+      calc(-85 * var(--u))
+    )
+    rotateY(180deg) rotateZ(65.433deg);
+  --a: 28.832%;
+  --b: 29.232%;
+}
+.wire-24 {
+  width: calc(85 * var(--u));
+  --pose: translate3d(
+      calc(-80 * var(--u)),
+      calc(35 * var(--u)),
+      calc(-85 * var(--u))
+    )
+    rotateY(-90deg) rotateZ(0deg);
+  --a: 29.192%;
+  --b: 29.592%;
+}
+.wire-25 {
+  width: calc(76.97 * var(--u));
+  --pose: translate3d(calc(-80 * var(--u)), calc(35 * var(--u)), 0)
+    rotateY(0deg) rotateZ(-65.433deg);
+  --a: 29.589%;
+  --b: 29.989%;
+}
+.wire-26 {
+  width: calc(85 * var(--u));
+  --pose: translate3d(calc(-48 * var(--u)), calc(-35 * var(--u)), 0)
+    rotateY(90deg) rotateZ(0deg);
+  --a: 29.949%;
+  --b: 30.349%;
+}
+.wire-27 {
+  width: calc(96 * var(--u));
+  --pose: translate3d(
+      calc(-48 * var(--u)),
+      calc(-35 * var(--u)),
+      calc(-85 * var(--u))
+    )
+    rotateY(0deg) rotateZ(0deg);
+  --a: 30.347%;
+  --b: 30.796%;
+}
+.wire-28 {
+  width: calc(85 * var(--u));
+  --pose: translate3d(
+      calc(48 * var(--u)),
+      calc(-35 * var(--u)),
+      calc(-85 * var(--u))
+    )
+    rotateY(-90deg) rotateZ(0deg);
+  --a: 30.796%;
+  --b: 31.196%;
+}
+.wire-29 {
+  width: calc(70.46 * var(--u));
+  --pose: translate3d(
+      calc(-68 * var(--u)),
+      calc(135 * var(--u)),
+      calc(-110 * var(--u))
+    )
+    rotateY(83.48deg) rotateZ(0deg);
+  --a: 31%;
+  --b: 34%;
+}
+.wire-30 {
+  width: calc(70.46 * var(--u));
+  --pose: translate3d(
+      calc(68 * var(--u)),
+      calc(135 * var(--u)),
+      calc(-110 * var(--u))
+    )
+    rotateY(96.52deg) rotateZ(0deg);
+  --a: 31%;
+  --b: 34%;
+}
+.shape-eyepiece {
+  width: calc(48 * var(--u));
+  height: calc(36 * var(--u));
+  --pose: translate3d(calc(-24 * var(--u)), calc(-18 * var(--u)), 0);
+  --a: 31.193%;
+  --b: 31.755%;
+}
+.shape-window {
+  width: calc(30 * var(--u));
+  height: calc(20 * var(--u));
+  --pose: translate3d(calc(-15 * var(--u)), calc(-10 * var(--u)), 0);
+  --a: 31.755%;
+  --b: 32.316%;
+}
+.shape-lens-base {
+  width: calc(136 * var(--u));
+  height: calc(136 * var(--u));
+  --pose: translate3d(
+    calc(-68 * var(--u)),
+    calc(67 * var(--u)),
+    calc(-110 * var(--u))
+  );
+  --a: 32.316%;
+  --b: 32.877%;
+}
+.shape-lens-front {
+  width: calc(120 * var(--u));
+  height: calc(120 * var(--u));
+  --pose: translate3d(
+    calc(-60 * var(--u)),
+    calc(75 * var(--u)),
+    calc(-180 * var(--u))
+  );
+  --a: 32.877%;
+  --b: 33.439%;
+}
+.shape-dial {
+  width: calc(48 * var(--u));
+  height: calc(48 * var(--u));
+  --pose: translate3d(
+      calc(146 * var(--u)),
+      calc(35 * var(--u)),
+      calc(-79 * var(--u))
+    )
+    rotateX(90deg);
+  --a: 33.439%;
+  --b: 34%;
+}
