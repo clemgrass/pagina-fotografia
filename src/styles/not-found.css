@@ -1,0 +1,15 @@
+/* SPDX-FileCopyrightText: 2026 clemgrass */
+/* SPDX-License-Identifier: Apache-2.0 */
+
+/* 404: un solo cuadro de película, velado. Usa la película de light-table.css y
+   la flecha de photo.css; aquí solo va lo propio. */
+
+.drying-line .film {
+  --frame: clamp(200px, 40vw, 360px);
+}
+
+/* Velado: la luz entró al rollo y el cuadro quedó blanco, sin imagen.
+   `.frame.fogged` para ganarle al fondo de .frame sin depender del orden. */
+.frame.fogged {
+  background: radial-gradient(ellipse at 40% 45%, #f4f1ea, #cfc9bc);
+}

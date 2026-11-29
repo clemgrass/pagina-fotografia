@@ -15,9 +15,11 @@ interface Props {
   path: string;
   /** Imagen para compartir, como ruta del sitio (`/photos/...`). */
   image: string;
+  /** Página sin URL propia (la 404): sin canonical ni alternates, y noindex. */
+  noindex?: boolean;
 }
 
-const { lang, title, description, path, image } = Astro.props;
+const { lang, title, description, path, image, noindex = false } = Astro.props;
 const url = (l: Lang) => new URL(`${prefix(l)}${path}`, Astro.site).href;
 const other = LANGS.find((l) => l !== lang) ?? lang;
 ---
@@ -30,11 +32,17 @@ const other = LANGS.find((l) => l !== lang) ?? lang;
     <meta name="color-scheme" content="dark" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={url(lang)} />
-    {LANGS.map((l) => (
-      <link rel="alternate" hreflang={l} href={url(l)} />
-    ))}
-    <link rel="alternate" hreflang="x-default" href={url('es')} />
+    {noindex ? (
+      <meta name="robots" content="noindex" />
+    ) : (
+      <>
+        <link rel="canonical" href={url(lang)} />
+        {LANGS.map((l) => (
+          <link rel="alternate" hreflang={l} href={url(l)} />
+        ))}
+        <link rel="alternate" hreflang="x-default" href={url('es')} />
+      </>
+    )}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link
       rel="preload"

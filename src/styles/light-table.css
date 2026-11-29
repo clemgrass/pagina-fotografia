@@ -178,6 +178,8 @@
   background: var(--ph, #000);
   outline: 1px solid #63666b;
   outline-offset: -1px;
+  /* Volver de una foto (`#c-<id>`) deja su fila a un cuarto de la pantalla. */
+  scroll-margin-block: 25svh;
 }
 
 /* Después del marco: con la misma especificidad, el marco pisaba el foco. */
@@ -241,10 +243,36 @@
   }
 }
 
-/* Con :has(), la mesa parte apagada y el interruptor la prende. */
+/* Ancla de "Apagar la luz de la mesa": fija, así ir a ella no mueve el scroll. */
+.fixed-anchor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+}
+
+/* Con :has(), la mesa parte apagada. La prende el interruptor o volver de una
+   foto: el cuadro queda como :target. */
 @supports selector(:has(*)) {
   .switch {
     display: block;
+  }
+
+  /* El enlace reemplaza al checkbox solo mientras un cuadro es el :target. Lo
+     que anuncia el lector de pantalla es lo que se ve. */
+  .switch.turn-off,
+  .table-zone:has(.frame:target) label.switch {
+    display: none;
+  }
+
+  .table-zone:has(.frame:target) .switch.turn-off {
+    display: block;
+  }
+
+  .turn-off:focus-visible {
+    outline-offset: 6px;
+    border-radius: 4px;
   }
 
   .table-light,
@@ -253,30 +281,34 @@
     transition: opacity 0.3s ease;
   }
 
-  .table-zone:not(:has(#light:checked)) .table-light,
-  .table-zone:not(:has(#light:checked)) .table::before {
+  .table-zone:not(:has(#light:checked, .frame:target)) .table-light,
+  .table-zone:not(:has(#light:checked, .frame:target)) .table::before {
     opacity: 0;
   }
 
-  .table-zone:not(:has(#light:checked)) .frame::after {
+  .table-zone:not(:has(#light:checked, .frame:target)) .frame::after {
     opacity: 1;
   }
 
   /* `none`, igual que el valor inicial: al prender, el valor no cambia y no
      arranca una transición en cada foto. */
-  .table-zone:not(:has(#light:checked)) .frame img {
+  .table-zone:not(:has(#light:checked, .frame:target)) .frame img {
     scale: none;
   }
 
-  .table-zone:has(#light:checked) .switch .off {
+  /* El enlace siempre se dibuja prendido. */
+  .table-zone:has(#light:checked) .switch .off,
+  .turn-off .off {
     opacity: 0;
   }
 
-  .table-zone:has(#light:checked) .switch .on {
+  .table-zone:has(#light:checked) .switch .on,
+  .turn-off .on {
     opacity: 0.9;
   }
 
-  .table-zone:has(#light:checked) .switch .indicator {
+  .table-zone:has(#light:checked) .switch .indicator,
+  .turn-off .indicator {
     fill: #ffb27f;
     stroke: #ffb27f;
   }
