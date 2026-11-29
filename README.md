@@ -1,6 +1,6 @@
 # pagina-fotografia
 
-Portafolio de fotografía análoga (35 mm, sin personas) y un explicador de cómo funciona una
+Portafolio de fotografía análoga en 35 mm y un explicador de cómo funciona una
 cámara análoga. Sitio estático en español (`/`) e inglés (`/en/`), hecho con Astro.
 
 La prioridad es que cargue rápido en un celular de gama baja. Los motivos de cada decisión

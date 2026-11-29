@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Portafolio de fotografía análoga (35 mm, sin personas) y explicador de cómo funciona una
+Portafolio de fotografía análoga en 35 mm y explicador de cómo funciona una
 cámara análoga. Sitio estático en español (`/`) e inglés (`/en/`). El repo es público y es
 portafolio: rendimiento, seguridad y calidad van en serio.
 
@@ -109,7 +109,7 @@ gama baja o un notebook de 4 GB, no sirve.
 - Presupuestos por página en la CI, con el perfil móvil de Lighthouse. Galería: 0 KB de JS,
   LCP ≤ 1,8 s, carga inicial ≤ 300 KB. Explicador: JS ≤ 5 KB. Un presupuesto solo cambia
   en un PR con su motivo. El presupuesto de JS también protege las zonas: el código del
-  simulador (V2) solo carga en su página.
+  simulador (V3) solo carga en su página.
 - Originales en `photos/originals/`, sin EXIF, GPS, XMP ni IPTC y con su ICC. Nunca se
   editan ni se vuelven a codificar.
 - Las variantes las genera el script con sharp: AVIF + JPEG, 2048 px como máximo, sRGB y
