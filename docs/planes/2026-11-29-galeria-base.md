@@ -274,7 +274,10 @@ Las 30 aristas se siguen dibujando como serpiente con `scaleX`.
 
 ### Pendiente
 
-- Remedir 1d y 2a con la GPU real; solo pueden mejorar.
+- Remedir 1d y 2a con la GPU real; solo pueden mejorar. Pasa al #12, la prueba de
+  rendimiento en la CI (decidido por el usuario el 2026-11-29).
+- Orden decidido por el usuario el 2026-11-29: primero los picos del visor (3d), después
+  el recorrido final que cierra el #11.
 - **Carga inicial con el visor** (mismo método que el punto 6 del PR 1, 360×800):
   - 3b, quieto: 266,2 KB, contra 193,2 KB antes. `loading="lazy"` baja la foto del visor
     (960 AVIF, 88 KB) porque queda a ~1200 px del borde.
@@ -320,9 +323,27 @@ Primera medición con la herramienta (2026-11-29, `pnpm perf:scroll`, CPU ×6, 5
   No está atada al scroll.
 - La carga de la página pierde sus propios cuadros (113 en una traza de prueba). Por eso
   se cuenta desde la marca.
-- Pendiente: el sitio tiene picos sueltos (10, 13, 22; 29 en una pasada en frío) y el
-  control nunca pasa de 2. Hipótesis sin verificar: la foto del ocular llega y se
-  decodifica en medio del recorrido.
+- El sitio tuvo picos sueltos (10, 13, 22; 29 en una pasada en frío) y el control nunca
+  pasó de 2. No se reproducen; ver "Los picos del visor".
+
+### Los picos del visor
+
+Revisado el 2026-11-29, en 360×800 con DPR 2 y CPU ×6:
+
+| Tanda                                   | Pasadas del sitio | Con ≥ 10 perdidos |
+| --------------------------------------- | ----------------- | ----------------- |
+| Medición de 3d-2                        | 10                | 3                 |
+| Sonda con traza detallada (raster, GPU) | 19                | 0                 |
+| `pnpm perf:scroll --runs=10`            | 10                | 0 (máximo 2)      |
+
+- Con 3 de cada 10, que salieran 0 en las 29 pasadas siguientes tendría una probabilidad
+  de ~10⁻⁵. Los picos fueron de esa tanda: la máquina estaba ocupada en otra cosa.
+- La hipótesis de la foto no se sostiene: la del ocular termina de bajar antes de que
+  empiece el recorrido, en todas las pasadas.
+- Visto de paso: las fotos de 320 de la mesa se bajan durante el recorrido, desde ~20 %,
+  por el umbral de `loading="lazy"`. No se ven cuadros perdidos asociados.
+- Para comparar una variante, conviene `--runs=10`: con 5, una tanda ruidosa mueve la
+  mediana poco, pero llena la columna de picos.
 
 ### 3a: notas
 
@@ -330,3 +351,24 @@ Primera medición con la herramienta (2026-11-29, `pnpm perf:scroll`, CPU ×6, 5
   es la misma que se midió. Se porta tal cual: velocidad constante, tramo mínimo de 0,4 %,
   figuras con peso fijo de 120 y las dos tangentes del lente entre 31 % y 34 %.
 - Nombres: `.wire-N` por arista y `.shape-<nombre>` por figura (`.edge` ya es de la mesa).
+
+## Cierre
+
+Recorrido final del 2026-11-29 sobre `dist/` de `main`, servido con sus cabeceras
+(`scripts/perf/serve.ts`), en Chromium 155 por CDP. En `/` y `/en/`, en 360×800 (DPR 2)
+y 1280×800: título, cámara, foto enfocada, mesa apagada, mesa prendida, clic en una foto,
+vuelta, 404 y menos movimiento. Capturas en la sesión.
+
+| Revisión                             | Resultado                                         |
+| ------------------------------------ | ------------------------------------------------- |
+| JS en `dist/`                        | 0 archivos, 0 `<script>` en 51 HTML, 0 `on*=`     |
+| Scroll horizontal                    | ninguno, en ningún paso                           |
+| Interruptor                          | `role="switch"`, nombre en cada idioma, se marca  |
+| Clic en una foto → vuelta            | `/<id>/` → `/#c-<id>`, la mesa vuelve prendida    |
+| Menos movimiento                     | 0 animaciones; la cámara armada y la foto quietas |
+| Consola, CSP incluida                | sin errores, salvo el 404 de la propia 404        |
+| Cuadros perdidos del visor (mediana) | 0–1, igual que el control                         |
+
+- La 404 es una sola página en los dos idiomas: en `/en/no-existe/` el pie sale en
+  español. Es lo decidido en 2b.
+- Queda para el #12: remedir 1d y 2a con la GPU real, y llevar `pnpm perf:scroll` a la CI.
