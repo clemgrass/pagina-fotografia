@@ -4,7 +4,8 @@
 // Genera las variantes AVIF y JPEG de cada original (ADR 0004):
 //   node scripts/photos/variants.ts
 // Lee photos/originals/, escribe en public/photos/ y deja el manifiesto con
-// medidas y color dominante en .cache/photos.json.
+// medidas y color dominante en .cache/photos.json, más el CSS de los
+// placeholders en .cache/photos.css.
 
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
@@ -21,13 +22,15 @@ import { basename, dirname, join } from 'node:path';
 import sharp from 'sharp';
 
 import { ORIGINALS_DIR } from './originals.ts';
+import { PLACEHOLDER_CSS, placeholderCss } from './placeholders.ts';
 
 export const OUTPUT_DIR = 'public/photos';
 export const MANIFEST = '.cache/photos.json';
 
 // En una galería la RAM se va en píxeles decodificados: cada pantalla pide el
-// ancho justo. Ningún lado pasa de 2048 px.
-export const WIDTHS = [480, 960, 1440, 2048] as const;
+// ancho justo. Ningún lado pasa de 2048 px. La de 320 es para los cuadros de
+// la mesa de luz en un celular (ADR 0021).
+export const WIDTHS = [320, 480, 960, 1440, 2048] as const;
 const MAX_SIDE = 2048;
 
 // Calidades elegidas a la vista el 2026-11-27 (ADR 0004), con recortes al
@@ -179,6 +182,7 @@ if (import.meta.main) {
   );
   await mkdir(dirname(MANIFEST), { recursive: true });
   await writeFile(MANIFEST, `${JSON.stringify(photos, null, 2)}\n`);
+  await writeFile(PLACEHOLDER_CSS, placeholderCss(photos));
   const seconds = ((performance.now() - started) / 1000).toFixed(1);
   console.log(
     `${photos.length} fotos: ${generated.length} variantes nuevas, ` +
