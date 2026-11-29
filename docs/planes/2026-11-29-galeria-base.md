@@ -307,6 +307,23 @@ Aprobado por el usuario el 2026-11-29. `scripts/perf/`, sin dependencias nuevas:
   doble de lo estimado. 3d-1: `trace.ts` y `serve.ts`, con sus tests. 3d-2:
   `chromium.ts`, `scroll.ts`, `pnpm perf:scroll` y la primera medición.
 
+Primera medición con la herramienta (2026-11-29, `pnpm perf:scroll`, CPU ×6, 5 corridas):
+
+| Pantalla        | Control | Sitio | Sitio, por corrida  |
+| --------------- | ------- | ----- | ------------------- |
+| 1280×800, DPR 1 | 1       | 1     | 3 · 1 · 1 · 0 · 10  |
+| 360×800, DPR 2  | 1       | 0     | 0 · 0 · 13 · 0 · 22 |
+
+- Las medianas son las mismas que en 3c: la herramienta mide igual que el script de la
+  sesión.
+- Fuera del compositor solo queda `curve-in`, la curva que se dibuja por tiempo al cargar.
+  No está atada al scroll.
+- La carga de la página pierde sus propios cuadros (113 en una traza de prueba). Por eso
+  se cuenta desde la marca.
+- Pendiente: el sitio tiene picos sueltos (10, 13, 22; 29 en una pasada en frío) y el
+  control nunca pasa de 2. Hipótesis sin verificar: la foto del ocular llega y se
+  decodifica en medio del recorrido.
+
 ### 3a: notas
 
 - El modelo sale de `gen.mjs`, el generador del prototipo en la sesión del #10. Su salida
