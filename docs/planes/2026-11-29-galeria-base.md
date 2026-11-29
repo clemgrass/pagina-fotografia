@@ -161,3 +161,91 @@ modo.
   ventana de medición; no entran en la tabla.
 - Idea sin decidir: la variante de 320 de la mesa ya está en caché; mostrarla bajo la
   copia mientras llega la grande haría que el clic se sienta instantáneo en gama baja.
+
+## PR 3: visor
+
+Decidido por el usuario el 2026-11-29: medir el prototipo antes de planear.
+
+### Medición del prototipo
+
+Chromium 155 sin interfaz por CDP, 1280×800, CPU ×6, con GPU real (Intel UHD 620:
+`--enable-gpu --use-gl=angle --use-angle=gl --enable-gpu-compositing
+--enable-gpu-rasterization --ignore-gpu-blocklist`). Sin esas banderas compone por
+software y los números no sirven. Una traza por corrida (`DrawFrame` y `DroppedFrame`)
+mientras la rueda del mouse recorre el visor a 1500 px/s. La métrica es **cuadros perdidos
+por pasada**; los fps no sirven, porque el arnés los topa en 50–53 aunque no haya nada que
+dibujar. Ruido: ±15 cuadros entre sesiones; cada comparación va contra el prototipo medido
+en la misma sesión.
+
+| Variante (5 corridas, salvo las marcadas)       | Cuadros perdidos |
+| ----------------------------------------------- | ---------------- |
+| Control: visor oculto                           | 4                |
+| Visor sin ninguna animación (3)                 | 3                |
+| **Prototipo completo**                          | **88–94**        |
+| Sin animar aristas ni figuras                   | 48–53            |
+| Sin animar las figuras (`dibujar`)              | 71               |
+| Sin animar las aristas (`trazar`)               | 76               |
+| Aristas y figuras sin `desvanecer`              | 81 (contra 94)   |
+| Sin animar la cámara (`mundo`, 3)               | 78               |
+| Sin curva                                       | 80               |
+| Sin máscara de grano, sin `blur`, sin luz, etc. | 76–88            |
+
+- El costo está en las animaciones: sin ellas se pierden 3 cuadros.
+- No es el hilo principal: con CPU ×1 se pierden 82. Tampoco la GPU: ~2 ms por cuadro.
+- No hay una pieza culpable. Aristas y figuras juntas son la mitad; ninguna sola lo explica,
+  y quitar media animación por arista (`desvanecer`) ahorra poco.
+- Sin medir: el móvil con trazas. La medición vieja (sin GPU, contando
+  `requestAnimationFrame`) daba 60 fps en 360×800.
+- `Input.synthesizeScrollGesture` con GPU se colgaba en ~40 % de las corridas; por eso la
+  rueda.
+
+### Partición
+
+- **3a. Modelo de la cámara** (~250 líneas, TDD): la cámara como datos (vértices, el orden
+  en que la línea los recorre y las figuras) y una función que calcula, por arista, el
+  largo, la pose 3D y su tramo del recorrido a velocidad constante. Un script escribe
+  `src/styles/visor-geometry.css` con una clase por arista; un test falla si el archivo
+  no está al día.
+- **3b. Visor quieto** (~250 líneas): la sección del visor reemplaza la portada actual. Sin
+  movimiento se ve el título, la cámara armada y la foto enfocada. Es lo que ven Firefox
+  (sin `animation-timeline`) y quien pide menos movimiento.
+- **3c. Movimiento** (~200 líneas): curva, serpiente, giro, avance al ocular y enfoque, con
+  su medición.
+
+### Decisiones de implementación
+
+1. **Geometría en CSS versionado** (spec: "el build genera una clase por arista"). La
+   cámara es fija, así que el CSS se genera una vez y se versiona, en vez de generarse en
+   cada build como `.cache/photos.css`. El diff se lee y el build no cambia.
+2. **La foto borrosa.** La spec pide una miniatura de 24 px estirada, que no existe:
+   `WIDTHS` parte en 320. Propuesta: el script de fotos genera una JPEG de 24 px solo para
+   la foto del visor. El `blur` va en un elemento quieto: la nítida se funde encima.
+3. **La foto nítida carga en diferido** (`loading="lazy"`), con `srcset` y `sizes` igual
+   que la copia: no se ve hasta la mitad del recorrido.
+4. **Optimizar en 3c, midiendo cada paso** contra el control y contra el prototipo, en la
+   misma sesión. En orden de menos a más cambio visual:
+   1. Una sola animación por arista: escala y desvanecer en un mismo `@keyframes`
+      generado. Medido: −13 cuadros.
+   2. Desvanecer la cámara entera como un grupo en vez de 35 piezas. Riesgo: `opacity`
+      menor que 1 aplana `preserve-3d`; hay que ver si se nota con la cámara de frente.
+   3. Menos aristas: la spec pide una cámara mínima, y hoy son 30 tramos y 5 figuras.
+5. **El script de medición se versiona** en `scripts/perf/`, para remedir y para la CI
+   futura (#12). Hoy vive fuera del repo.
+
+### Decidido por el usuario (2026-11-29)
+
+- Plan aprobado, con la miniatura de 24 px solo para la foto del visor y el script de
+  medición versionado.
+- **Meta: ≤ 30 cuadros perdidos por pasada** en escritorio, en esta máquina (control: 4,
+  prototipo: ~90). Si no se alcanza con los pasos 1–3, se vuelve a decidir.
+
+### Pendiente
+
+- Remedir 1d y 2a con la GPU real; solo pueden mejorar.
+
+### 3a: notas
+
+- El modelo sale de `gen.mjs`, el generador del prototipo en la sesión del #10. Su salida
+  es la misma que se midió. Se porta tal cual: velocidad constante, tramo mínimo de 0,4 %,
+  figuras con peso fijo de 120 y las dos tangentes del lente entre 31 % y 34 %.
+- Nombres: `.wire-N` por arista y `.shape-<nombre>` por figura (`.edge` ya es de la mesa).

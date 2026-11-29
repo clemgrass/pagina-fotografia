@@ -22,6 +22,7 @@
     "photos:clean": "node scripts/photos/originals.ts clean",
     "photos:build": "node scripts/photos/variants.ts",
     "check:photos": "node scripts/photos/originals.ts check",
+    "camera:css": "node scripts/camera-css.ts",
     "lint:reuse": "uvx reuse@6.3.0 lint",
     "lint:actions": "uvx zizmor@1.32.0 .github",
     "check:fast": "pnpm format:check && pnpm typecheck && pnpm test && pnpm check:photos",
