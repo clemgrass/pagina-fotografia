@@ -103,10 +103,14 @@ async function connect(url: string, closeChrome: () => Promise<void>) {
   const listeners = new Map<string, Set<(params: Params) => void>>();
   socket.addEventListener('message', ({ data }) => {
     const message = JSON.parse(String(data));
-    if (message.id) pending.get(message.id)?.(message);
-    else
-      for (const listener of listeners.get(message.method) ?? [])
-        listener(message.params);
+    // Una respuesta trae el id numérico de su pedido; un evento, su método.
+    if (typeof message.id === 'number') {
+      const resolve = pending.get(message.id);
+      if (typeof resolve === 'function') resolve(message);
+      return;
+    }
+    for (const listener of listeners.get(message.method) ?? [])
+      listener(message.params);
   });
 
   const page: Page = {
