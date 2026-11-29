@@ -1,0 +1,44 @@
+---
+// SPDX-FileCopyrightText: 2026 clemgrass
+// SPDX-License-Identifier: Apache-2.0
+
+// Pie con la licencia y un crédito TASL (título, autor, fuente y licencia).
+// El crédito es uno solo para todo el sitio (ADR 0019). Los espacios junto a
+// un enlace van dentro de una expresión: compressHTML borra los saltos de
+// línea que Prettier pone entre el texto y el elemento.
+
+import { type Lang, text } from '../i18n.ts';
+
+interface Props {
+  lang: Lang;
+  /** La misma página en el otro idioma. */
+  otherHref: string;
+}
+
+const { lang, otherHref } = Astro.props;
+const t = text[lang];
+const other = lang === 'es' ? 'en' : 'es';
+const source = `clemgrass, ${Astro.site?.host ?? ''}, CC BY 4.0`;
+---
+
+<footer class="footer">
+  <p>
+    {`${t.photosLicense} `}
+    <a href={t.licenseUrl} rel="license" translate="no">
+      CC BY 4.0
+    </a>
+    {` · ${t.codeLicense} `}
+    <a href="https://www.apache.org/licenses/LICENSE-2.0" translate="no">
+      Apache-2.0
+    </a>
+  </p>
+  <p>
+    {`${t.creditLabel} ${t.creditTitle} ${t.creditBy} `}
+    <span translate="no">{source}</span>
+  </p>
+  <p>
+    <a href={otherHref} hreflang={other} lang={other}>
+      {t.otherLang}
+    </a>
+  </p>
+</footer>
