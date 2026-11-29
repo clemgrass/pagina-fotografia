@@ -13,6 +13,7 @@ path = [
   "NOTICE",
   ".claude/settings.json",
   "public/speculation-rules.json",
+  "plugins/**/*.json",
 ]
 SPDX-FileCopyrightText = "2026 clemgrass"
 SPDX-License-Identifier = "Apache-2.0"

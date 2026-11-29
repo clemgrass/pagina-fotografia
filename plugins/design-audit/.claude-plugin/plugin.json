@@ -1,0 +1,6 @@
+{
+  "name": "design-audit",
+  "version": "0.1.0",
+  "description": "Auditoría de diseño de solo lectura: corre las skills de auditoría de terceros y devuelve sugerencias priorizadas (ADR 0020).",
+  "license": "Apache-2.0"
+}
