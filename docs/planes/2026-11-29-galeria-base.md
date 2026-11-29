@@ -287,6 +287,26 @@ Las 30 aristas se siguen dibujando como serpiente con `scaleX`.
 - **Móvil con trazas** (360×800, DPR 2, CPU ×6, GPU real, 5 corridas): 0 cuadros
   perdidos; control, 1.
 
+### 3d: la medición versionada
+
+Aprobado por el usuario el 2026-11-29. `scripts/perf/`, sin dependencias nuevas:
+
+- `trace.ts`: funciones puras sobre la traza, con TDD. Cuadros dibujados y perdidos desde
+  una `performance.mark`, y las animaciones que no corren en el compositor, con su código.
+- `chromium.ts`: lanza Chromium con la GPU real y un cliente CDP mínimo (el `WebSocket` de
+  Node). Cada paso tiene un límite de tiempo. El ejecutable sale de `CHROMIUM`, o
+  `chromium` del `PATH`.
+- `serve.ts`: sirve `dist/` con las cabeceras de `_headers`.
+- `scroll.ts` (`pnpm perf:scroll`): recorre un elemento con la rueda a 1500 px/s y mide
+  siempre el control (visor oculto) y el sitio en la misma sesión.
+- Una traza por corrida, desde antes de cargar: el sondeo del compositor sale de la misma
+  traza, y los cuadros se cuentan desde la marca, sin la carga.
+- Fuera de `pnpm check`: necesita GPU real y tarda minutos. La CI del #12 decide.
+- Solo scroll. El mouse sobre las fotos (1d) y el clic → LCP (2a) quedan para después.
+- **En dos PRs** (decidido por el usuario el 2026-11-29): entero quedó en ~920 líneas, el
+  doble de lo estimado. 3d-1: `trace.ts` y `serve.ts`, con sus tests. 3d-2:
+  `chromium.ts`, `scroll.ts`, `pnpm perf:scroll` y la primera medición.
+
 ### 3a: notas
 
 - El modelo sale de `gen.mjs`, el generador del prototipo en la sesión del #10. Su salida
