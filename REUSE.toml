@@ -24,6 +24,20 @@ path = ["photos/originals/**"]
 SPDX-FileCopyrightText = "2026 clemgrass"
 SPDX-License-Identifier = "CC-BY-4.0"
 
+# Texturas SVG y favicon: piezas de la interfaz, no obra. Van con el código,
+# Apache-2.0 (decidido el 2026-11-29). CC BY 4.0 queda para fotos, textos y el
+# explicador.
+[[annotations]]
+path = ["src/assets/textures/*.svg", "public/favicon.svg"]
+SPDX-FileCopyrightText = "2026 clemgrass"
+SPDX-License-Identifier = "Apache-2.0"
+
+# Space Grotesk, subconjunto generado por scripts/fonts/subset.sh.
+[[annotations]]
+path = ["src/assets/fonts/*.woff2"]
+SPDX-FileCopyrightText = "2020 The Space Grotesk Project Authors (https://github.com/floriankarsten/space-grotesk)"
+SPDX-License-Identifier = "OFL-1.1"
+
 # Documentación del repo: textos, CC BY 4.0.
 [[annotations]]
 path = ["*.md", "docs/**", ".github/**/*.md"]

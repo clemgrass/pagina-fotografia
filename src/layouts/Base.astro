@@ -2,13 +2,24 @@
 // SPDX-FileCopyrightText: 2026 clemgrass
 // SPDX-License-Identifier: Apache-2.0
 
+import fontUrl from '../assets/fonts/space-grotesk-latin.woff2?url';
+import Footer from '../components/Footer.astro';
+import { type Lang, LANGS, prefix } from '../i18n.ts';
+import '../styles/base.css';
+
 interface Props {
-  lang: 'es' | 'en';
+  lang: Lang;
   title: string;
   description: string;
+  /** Ruta sin el prefijo del idioma: `/` o `/<id>/`. */
+  path: string;
+  /** Imagen para compartir, como ruta del sitio (`/photos/...`). */
+  image: string;
 }
 
-const { lang, title, description } = Astro.props;
+const { lang, title, description, path, image } = Astro.props;
+const url = (l: Lang) => new URL(`${prefix(l)}${path}`, Astro.site).href;
+const other = LANGS.find((l) => l !== lang) ?? lang;
 ---
 
 <!doctype html>
@@ -16,11 +27,31 @@ const { lang, title, description } = Astro.props;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="dark" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <link rel="canonical" href={url(lang)} />
+    {LANGS.map((l) => (
+      <link rel="alternate" hreflang={l} href={url(l)} />
+    ))}
+    <link rel="alternate" hreflang="x-default" href={url('es')} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link
+      rel="preload"
+      href={fontUrl}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url(lang)} />
+    <meta property="og:image" content={new URL(image, Astro.site).href} />
+    <meta property="og:locale" content={lang === 'es' ? 'es_CL' : 'en_US'} />
   </head>
   <body>
     <slot />
+    <Footer lang={lang} otherHref={`${prefix(other)}${path}`} />
   </body>
 </html>
