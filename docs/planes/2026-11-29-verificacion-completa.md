@@ -55,9 +55,35 @@ propios.
 - **Falla si no revisó nada.** Con un `--skip` mal puesto, la CLI escaneó 0 enlaces y
   salió con éxito.
 
+## 12b: WebKit en Arch
+
+Probado el 2026-11-29 con Playwright 1.65.1. En Arch, Playwright baja la build de Ubuntu
+24.04: Chromium 159 y Firefox 159 abren la portada sin errores, y WebKit 27.2 no arranca.
+Le faltan `libicu*.so.74` (Arch trae la 78, y ICU versiona sus símbolos),
+`libxml2.so.2`, `libjxl.so.0.8` y `libbacktrace.so.0`.
+
+**Decidido por el usuario (2026-11-29): WebKit solo donde corre.** `pnpm check` corre
+Chromium y Firefox siempre, y WebKit si el sistema puede lanzarlo; si no puede, lo avisa
+en cada corrida. En la CI corren los tres, y ahí WebKit no puede faltar. Descartadas:
+Playwright en Docker (Docker como requisito, ~2 GB) y bibliotecas viejas desde AUR
+(depende de una máquina). Va con una ADR (0022).
+
+**Paso en `check.yml`, confirmado por el usuario (2026-11-29):** `playwright install
+--with-deps --only-shell chromium firefox webkit` antes de `pnpm check`, sin caché.
+
+Notas:
+
+- El `<input role="switch">` queda bajo el SVG de su `<label>`: los tests hacen clic en el
+  label, como una persona, y no en el input.
+- Firefox tarda ~2,8 s por test, contra ~2 s de Chromium. Con 3 workers, la suite local
+  corre en ~66 s.
+- Chromium 159 avisa en la consola `Unrecognized feature: 'browsing-topics'` por el
+  `Permissions-Policy` de `_headers`. Es una advertencia, no un error: queda para decidir
+  aparte.
+- Probado contra fallas reales: sin el nombre del interruptor, axe marca `label: #light`;
+  con un `style` inline, Chromium y Firefox registran la violación de la CSP.
+
 ## Riesgos
 
-- **WebKit en Arch.** Playwright soporta WebKit oficialmente solo en Ubuntu y Debian. Se
-  prueba al inicio de 12b, antes de escribir los tests.
 - **Tiempo de la CI.** El job tiene 15 minutos. Se mide en cada PR.
 - **RAM local.** Playwright corre con pocos workers.

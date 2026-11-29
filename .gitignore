@@ -13,6 +13,10 @@ node_modules/
 /.astro/
 /.cache/
 
+# Resultados de Playwright: trazas y capturas de los tests que fallan.
+/test-results/
+/playwright-report/
+
 # Secretos y estado local de Wrangler. Nunca van al repo.
 .env*
 .dev.vars*

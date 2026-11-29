@@ -15,10 +15,14 @@ están en [`docs/decisiones/`](docs/decisiones/) y los requisitos en
 Si usas npm o `npx` dentro del repo, tu Node tiene que ser el de `devEngines.runtime`:
 npm no lo descarga y falla con `EBADDEVENGINES`. pnpm sí lo descarga.
 
+Playwright publica WebKit solo para Ubuntu y Debian. En otra distro puede no arrancar:
+`pnpm check` lo avisa y corre Chromium y Firefox, y la CI corre los tres (ADR 0022).
+
 ## Comandos
 
 ```sh
 pnpm install      # también activa los git hooks de .githooks/
+pnpm exec playwright install chromium firefox webkit   # navegadores de las pruebas
 pnpm dev          # servidor local
 pnpm check:fast   # formato, tipos y unitarios (< 30 s)
 pnpm check        # todo lo que corre la CI
