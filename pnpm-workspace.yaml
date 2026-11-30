@@ -20,3 +20,10 @@ strictDepBuilds: true
 allowBuilds:
   esbuild: false
   workerd: false
+
+# linkinator 8.1.0 trae glob 13, que usa minimatch 10, con un DoS moderado
+# (corregido en minimatch 11.0.1). glob 14 usa minimatch 11. linkinator solo
+# llama a glob con rutas locales y scripts/links.ts le pasa una URL, así que
+# el cambio de versión mayor no lo toca. Sale cuando linkinator traiga glob 14.
+overrides:
+  linkinator>glob: 14.0.6
