@@ -14,11 +14,19 @@ const PHOTO = 'anden-del-metro';
 const PAGES = ['/', '/en/', `/${PHOTO}/`, `/en/${PHOTO}/`, '/no-existe/'];
 const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
-/** Errores de consola y de la página, desde que se llama hasta el final. */
+/**
+ * Errores de consola y de la página, desde que se llama hasta el final. Más
+ * los avisos sobre cabeceras, que también vienen de _headers (ADR 0023).
+ */
 function consoleErrors(page: Page): string[] {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => {
+    const header = /Permissions-Policy|Content-Security-Policy/;
+    if (message.type() === 'warning' && header.test(message.text())) {
+      errors.push(message.text());
+      return;
+    }
     if (message.type() !== 'error') return;
     // Chromium registra el 404 de la propia página 404: es lo esperado.
     const own = message.location().url === page.url();
@@ -61,6 +69,16 @@ for (const path of PAGES) {
     expect(await axeViolations(page)).toEqual([]);
     expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
     expect(errors).toEqual([]);
+  });
+
+  // Las licencias, el crédito y el otro idioma van una sola vez, al final de
+  // la portada. La página de foto y la 404 quedan solo con su contenido.
+  const home = path === '/' || path === '/en/';
+  test(`${path} ${home ? 'termina con' : 'no tiene'} el pie de licencias`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    await expect(page.getByRole('contentinfo')).toHaveCount(home ? 1 : 0);
   });
 }
 

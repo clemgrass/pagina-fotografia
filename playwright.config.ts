@@ -37,6 +37,7 @@ const SCREENS = {
   movil: { viewport: { width: 360, height: 800 }, deviceScaleFactor: 2 },
   escritorio: { viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 },
 };
+const MEMORY = /memory\.spec\.ts$/;
 const BROWSERS = [
   'chromium' as const,
   'firefox' as const,
@@ -52,12 +53,21 @@ export default defineConfig({
   workers: CI ? 2 : 3,
   reporter: CI ? [['github'], ['list']] : 'list',
   use: { baseURL: `http://127.0.0.1:${PORT}` },
-  projects: BROWSERS.flatMap((browserName) =>
-    Object.entries(SCREENS).map(([screen, device]) => ({
-      name: `${browserName}-${screen}`,
-      use: { browserName, ...device },
-    })),
-  ),
+  projects: [
+    ...BROWSERS.flatMap((browserName) =>
+      Object.entries(SCREENS).map(([screen, device]) => ({
+        name: `${browserName}-${screen}`,
+        testIgnore: MEMORY,
+        use: { browserName, ...device },
+      })),
+    ),
+    // La memoria se mide por CDP: solo Chromium, en móvil (ADR 0010).
+    {
+      name: 'memoria',
+      testMatch: MEMORY,
+      use: { browserName: 'chromium', ...SCREENS.movil },
+    },
+  ],
   // Las mismas cabeceras que Cloudflare, CSP incluida.
   webServer: {
     command: `node scripts/perf/serve.ts ${PORT}`,
