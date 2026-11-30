@@ -111,9 +111,32 @@ for (const lang of ['es', 'en'] satisfies Lang[]) {
 
     await page.getByRole('link', { name: t.back }).click();
     await expect(page).toHaveURL(`${home}#c-${PHOTO}`);
+    // El ancla deja el cuadro a la vista, bajo el visor de 500–600svh.
+    await expect(frame).toBeInViewport();
     // Sin JS el checkbox vuelve sin marcar: el :target del cuadro prende la
     // mesa y muestra el enlace para apagarla.
     await expect(page.getByRole('link', { name: t.turnOff })).toBeVisible();
+  });
+
+  // La mesa empieza bajo el visor, fuera de la pantalla: el teclado tiene que
+  // llegar igual, y cada foco quedar a la vista.
+  test(`${lang}: con el teclado se llega al interruptor y a las fotos`, async ({
+    page,
+    browserName,
+  }) => {
+    // En WebKit, Tab no enfoca enlaces salvo que el usuario lo active en
+    // Safari ("Presionar Tab para resaltar cada ítem").
+    const next = browserName === 'webkit' ? 'Alt+Tab' : 'Tab';
+    await page.goto(home);
+    await page.keyboard.press('Tab');
+    const light = page.getByRole('switch', { name: t.light });
+    await expect(light).toBeFocused();
+    await expect(light).toBeInViewport();
+
+    await page.keyboard.press(next);
+    const first = page.getByRole('list').getByRole('link').first();
+    await expect(first).toBeFocused();
+    await expect(first).toBeInViewport();
   });
 }
 

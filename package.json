@@ -31,7 +31,7 @@
     "lint:reuse": "uvx reuse@6.3.0 lint",
     "lint:actions": "uvx zizmor@1.32.0 .github",
     "check:fast": "pnpm format:check && pnpm typecheck && pnpm test && pnpm check:photos",
-    "check": "pnpm check:fast && pnpm build && pnpm lint:html && pnpm lint:links && pnpm test:e2e && pnpm test:lighthouse && pnpm lint:reuse && pnpm lint:actions"
+    "check": "pnpm check:fast && pnpm build && pnpm lint:html && pnpm lint:links && pnpm test:lighthouse && pnpm test:e2e && pnpm lint:reuse && pnpm lint:actions"
   },
   "dependencies": {
     "astro": "7.4.13"

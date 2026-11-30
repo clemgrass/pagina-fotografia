@@ -158,7 +158,6 @@
   stroke: var(--graphite);
   stroke-width: 2.4;
   stroke-linecap: round;
-  stroke-dasharray: 1 2;
   opacity: 0.9;
 }
 
@@ -230,10 +229,11 @@
       animation-range: contain 0% contain 3.5%;
     }
 
-    /* Al cargar, la curva se dibuja alrededor del título (por tiempo, una sola
-       vez). Al bajar, se desvanece. Con el scroll todo es transform u opacity:
-       una sola animación del hilo principal atada al scroll, como un
-       stroke-dashoffset, hacía perder ~100 cuadros por pasada. */
+    /* Al cargar, la curva aparece alrededor del título (por tiempo, una sola
+       vez); al bajar, se desvanece. Todo es opacity, en el compositor. Dibujarla
+       con stroke-dashoffset corría en el hilo principal: atado al scroll
+       perdía ~100 cuadros por pasada, y al cargar duplicaba el trabajo y hacía
+       fallar el TBT de Lighthouse (ADR 0024). */
     .curve {
       display: block;
       animation-name: curve-out;
@@ -319,12 +319,10 @@
   }
 }
 
+/* Termina en la opacity de la curva (0,9). */
 @keyframes curve-in {
   from {
-    stroke-dashoffset: 1;
-  }
-  to {
-    stroke-dashoffset: 0;
+    opacity: 0;
   }
 }
 

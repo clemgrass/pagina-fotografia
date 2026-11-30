@@ -4,6 +4,9 @@
 /* Mesa de luz. Todo lo que se anima es opacity, scale o translate: corre en el
    compositor. Sin :has() la mesa queda prendida: se ven las fotos sin JS. */
 
+/* Sin content-visibility: ahorra estilo al cargar, pero al llegar con el
+   scroll la mesa se dibuja de golpe (37–56 cuadros perdidos, contra 0–4) y
+   sus 24 animaciones de posado salen del compositor (ADR 0024). */
 .table-zone {
   padding: 3.5rem max(1rem, env(safe-area-inset-right)) 1.5rem
     max(1rem, env(safe-area-inset-left));

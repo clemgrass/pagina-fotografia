@@ -153,6 +153,28 @@ la suma; la CI instala el Chromium completo; `perf:scroll` queda fuera de la CI.
 - El headless shell también sirve para Lighthouse (mismos números), pero su ruta no está
   en la API pública de Playwright.
 
+### El TBT intermitente de la portada
+
+El primer `pre-push` falló por el TBT de `/` y `/en/` (mediana 248 y 352 ms; tope 50).
+Reproducido en 1 de cada 4 tandas.
+
+- **Causa 1, `curve-in`:** dibujaba la curva con `stroke-dashoffset`, en el hilo
+  principal, durante 1,6 s. Sin ella, el trabajo del hilo al cargar bajó de 1100–2300 a
+  500–1000 ms. Pasa a un fundido con `opacity` (decidido por el usuario el 2026-11-29),
+  y `perf:scroll` confirma que ya no queda ninguna animación fuera del compositor.
+- **Causa 2, la máquina:** 6 GB de swap, gobernador `powersave` y otras sesiones
+  abiertas. El `benchmarkIndex` de Lighthouse varió de 175 a 1250, y el TBT de una misma
+  página, de 0 a 1456 ms. LCP, CLS y los tamaños no se movieron.
+- **`content-visibility: auto` en la mesa, probado y descartado:** bajaba el estilo al
+  cargar (~450 → ~80–190 ms simulados), pero al llegar con el scroll perdía 37–56
+  cuadros (contra 0–4) y sacaba del compositor las 24 animaciones de posado.
+- **Decidido por el usuario (2026-11-29):** 5 corridas, Lighthouse antes de Playwright
+  en `pnpm check`, y TBT como `error` solo en la CI (en local, `warn` con aviso). Todo en
+  la ADR 0024.
+- Con la mesa recorrida por el teclado: Tab llega al interruptor y a las fotos, cada una
+  a la vista, en Chromium y Firefox. Quedó como test, igual que el cuadro a la vista al
+  volver de una foto.
+
 ## Riesgos
 
 - **Tiempo de la CI.** El job tiene 15 minutos. Se mide en cada PR.
