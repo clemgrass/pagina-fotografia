@@ -115,13 +115,6 @@ body {
   }
 }
 
-/* `.drying-line ~`: este CSS carga antes que el de base.css, así que a igual
-   especificidad ganaría el pie general. */
-.drying-line ~ .footer {
-  text-align: center;
-  padding-block: 0 1.25rem;
-}
-
 /* En pantallas chicas, la flecha baja a la esquina, donde llega el pulgar, y la
    foto usa el ancho completo. */
 @media (max-width: 640px) {
@@ -136,9 +129,5 @@ body {
     translate: none;
     width: 64px;
     height: 72px;
-  }
-
-  .drying-line ~ .footer {
-    padding: 0 16px 2.25rem 80px;
   }
 }

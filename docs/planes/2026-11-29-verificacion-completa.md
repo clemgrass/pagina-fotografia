@@ -78,10 +78,52 @@ Notas:
 - Firefox tarda ~2,8 s por test, contra ~2 s de Chromium. Con 3 workers, la suite local
   corre en ~66 s.
 - Chromium 159 avisa en la consola `Unrecognized feature: 'browsing-topics'` por el
-  `Permissions-Policy` de `_headers`. Es una advertencia, no un error: queda para decidir
-  aparte.
+  `Permissions-Policy` de `_headers`. Es una advertencia, no un error. Se quita en 12c
+  (ADR 0023, decidido por el usuario el 2026-11-29).
 - Probado contra fallas reales: sin el nombre del interruptor, axe marca `label: #light`;
   con un `style` inline, Chromium y Firefox registran la violación de la CSP.
+- En la CI del #42 corrieron los 60 tests, WebKit incluido, en 49 s. El job completo
+  tardó menos de 3 minutos. La ADR 0022 pasó a `aceptada` el 2026-11-29.
+
+## 12c: notas
+
+- `browsing-topics` sale del `Permissions-Policy` (ADR 0023). Los tests en el navegador
+  ahora también fallan con un aviso de consola sobre `Permissions-Policy` o
+  `Content-Security-Policy`: con la cabecera vieja, el test falla y muestra el aviso.
+- **Medición antes de fijar los topes** (2026-11-29, Chromium, recorriendo la página
+  entera; MB = 2²⁰ bytes):
+
+  | Página              | Pantalla        | Decodificado | Heap de JS | Nodos |
+  | ------------------- | --------------- | ------------ | ---------- | ----- |
+  | `/`, mesa prendida  | 360×800, DPR 2  | 10,3 MB      | 1,47 MB    | 424   |
+  | `/anden-del-metro/` | 360×800, DPR 2  | 2,4 MB       | 0,73 MB    | 70    |
+  | `/`, mesa prendida  | 1280×800, DPR 1 | 13,2 MB      | 1,47 MB    | 424   |
+
+  Con `srcset`, `naturalWidth` da el tamaño corregido por densidad: la foto del visor
+  (960×649) salía como 360×243. Los píxeles reales salen de cargar `currentSrc` en un
+  `Image` sin `srcset`.
+
+- **Topes, decididos por el usuario (2026-11-29)**, en 360×800 con DPR 2:
+
+  | Página   | Decodificado | Heap de JS | Nodos del DOM |
+  | -------- | ------------ | ---------- | ------------- |
+  | Portada  | 12 MB        | 4 MB       | 600           |
+  | Una foto | 4 MB         | 4 MB       | 600           |
+
+  12 MB atrapa la regresión a la variante de 480 en la mesa (~20 MB). Cada foto nueva
+  suma ~0,3–0,6 MB y ~13 nodos: el PR que agregue fotos revisa el tope con su motivo.
+
+- **La prueba** (`e2e/memory.spec.ts`, proyecto `memoria` de Playwright): solo Chromium
+  móvil, porque usa CDP. Los topes y el cálculo viven en `scripts/memory.ts`, con TDD.
+  Mide lo mismo que la medición manual y tarda ~2 s. Cinco corridas seguidas dieron los
+  mismos bytes.
+- **El pie, solo en la portada** (pedido por el usuario el 2026-11-29, en este PR). Las
+  licencias, el crédito y el otro idioma salían también bajo la copia y en la 404. El pie
+  pasa de `Base.astro` a `Home.astro`. La página de foto queda sin scroll, y su versión
+  en el otro idioma sigue en el `hreflang`. Un test por página lo cubre.
+- **Probada contra la regresión:** con el `sizes` de las horizontales de la mesa en
+  200 px (piden la de 480), falla con "píxeles decodificados: 16,5 MB, sobre el tope de
+  12,0 MB".
 
 ## Riesgos
 

@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import fontUrl from '../assets/fonts/space-grotesk-latin.woff2?url';
-import Footer from '../components/Footer.astro';
 import { type Lang, LANGS, prefix } from '../i18n.ts';
 import '../styles/base.css';
 
@@ -21,7 +20,6 @@ interface Props {
 
 const { lang, title, description, path, image, noindex = false } = Astro.props;
 const url = (l: Lang) => new URL(`${prefix(l)}${path}`, Astro.site).href;
-const other = LANGS.find((l) => l !== lang) ?? lang;
 ---
 
 <!doctype html>
@@ -61,6 +59,5 @@ const other = LANGS.find((l) => l !== lang) ?? lang;
   </head>
   <body>
     <slot />
-    <Footer lang={lang} otherHref={`${prefix(other)}${path}`} />
   </body>
 </html>

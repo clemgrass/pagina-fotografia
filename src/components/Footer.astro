@@ -7,17 +7,17 @@
 // un enlace van dentro de una expresión: compressHTML borra los saltos de
 // línea que Prettier pone entre el texto y el elemento.
 
-import { type Lang, text } from '../i18n.ts';
+import { type Lang, prefix, text } from '../i18n.ts';
 
 interface Props {
   lang: Lang;
-  /** La misma página en el otro idioma. */
-  otherHref: string;
 }
 
-const { lang, otherHref } = Astro.props;
+const { lang } = Astro.props;
 const t = text[lang];
 const other = lang === 'es' ? 'en' : 'es';
+// Solo la portada tiene pie: el otro idioma es su portada.
+const otherHref = `${prefix(other)}/`;
 const source = `clemgrass, ${Astro.site?.host ?? ''}, CC BY 4.0`;
 ---
 

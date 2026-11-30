@@ -2,11 +2,13 @@
 // SPDX-FileCopyrightText: 2026 clemgrass
 // SPDX-License-Identifier: Apache-2.0
 
-// Portada: el visor (título, cámara y foto) y, abajo, la mesa de luz.
+// Portada: el visor (título, cámara y foto), abajo la mesa de luz y, al final,
+// el único pie del sitio: licencias, crédito y el otro idioma.
 
 import Base from '../layouts/Base.astro';
 import { type Lang, text } from '../i18n.ts';
 import { getGallery } from '../site.ts';
+import Footer from './Footer.astro';
 import LightTable from './LightTable.astro';
 import Visor from './Visor.astro';
 import '../styles/home.css';
@@ -34,4 +36,5 @@ if (!visor) throw new Error('ninguna foto tiene `visor: true`');
     <Visor lang={lang} photo={visor} />
     <LightTable lang={lang} photos={photos} />
   </main>
+  <Footer lang={lang} />
 </Base>

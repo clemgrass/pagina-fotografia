@@ -183,8 +183,8 @@ describe(HEADERS_FILE, () => {
   const SITE = {
     'x-content-type-options': 'nosniff',
     'referrer-policy': 'strict-origin-when-cross-origin',
-    'permissions-policy':
-      'camera=(), microphone=(), geolocation=(), browsing-topics=()',
+    // Sin browsing-topics: Chrome quitó el Topics API (ADR 0023).
+    'permissions-policy': 'camera=(), microphone=(), geolocation=()',
     'cross-origin-opener-policy': 'same-origin',
     'strict-transport-security': 'max-age=31536000; includeSubDomains',
     'x-frame-options': 'DENY',
