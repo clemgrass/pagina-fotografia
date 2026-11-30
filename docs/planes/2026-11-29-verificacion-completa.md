@@ -125,6 +125,56 @@ Notas:
   200 px (piden la de 480), falla con "píxeles decodificados: 16,5 MB, sobre el tope de
   12,0 MB".
 
+## 12d: notas
+
+Decidido por el usuario el 2026-11-29 (ADR 0024): HTML ≤ 15 KB y CSS ≤ 20 KB en vez de
+la suma; la CI instala el Chromium completo; `perf:scroll` queda fuera de la CI.
+
+- `@lhci/cli` 0.16.1 trae 246 paquetes, sin scripts de instalación que `strictDepBuilds`
+  frene. `pnpm audit`: sin vulnerabilidades conocidas.
+- **El servidor local no comprimía.** El HTML de la portada pesaba 31,3 KB en local y
+  4,8 KB en producción. `serve.ts` ahora comprime como Cloudflare (brotli 4 o gzip),
+  con TDD.
+- **Medianas de 3 corridas** (perfil móvil de Lighthouse; las corridas difieren en
+  1–3 ms):
+
+  | Página              | LCP    | HTML   | CSS    | Imágenes | Total    | JS  |
+  | ------------------- | ------ | ------ | ------ | -------- | -------- | --- |
+  | `/` y `/en/`        | 0,90 s | 5,4 KB | 8,4 KB | 89,4 KB  | 124,2 KB | 0   |
+  | `/anden-del-metro/` | 1,65 s | 1,7 KB | 4,2 KB | 72,9 KB  | 99,8 KB  | 0   |
+
+  CLS 0 y TBT 0 en todas. La foto queda a 147 ms del tope de LCP (1,8 s): su LCP es la
+  foto misma.
+
+- **Resuelta la duda del punto 6 de la galería base:** con la red lenta de Lighthouse,
+  la portada baja 4 imágenes, no las 24.
+- **Probado contra la regresión:** sin `loading="lazy"` en la mesa, falla con imágenes
+  416 KB y total 451 KB.
+- El headless shell también sirve para Lighthouse (mismos números), pero su ruta no está
+  en la API pública de Playwright.
+
+### El TBT intermitente de la portada
+
+El primer `pre-push` falló por el TBT de `/` y `/en/` (mediana 248 y 352 ms; tope 50).
+Reproducido en 1 de cada 4 tandas.
+
+- **Causa 1, `curve-in`:** dibujaba la curva con `stroke-dashoffset`, en el hilo
+  principal, durante 1,6 s. Sin ella, el trabajo del hilo al cargar bajó de 1100–2300 a
+  500–1000 ms. Pasa a un fundido con `opacity` (decidido por el usuario el 2026-11-29),
+  y `perf:scroll` confirma que ya no queda ninguna animación fuera del compositor.
+- **Causa 2, la máquina:** 6 GB de swap, gobernador `powersave` y otras sesiones
+  abiertas. El `benchmarkIndex` de Lighthouse varió de 175 a 1250, y el TBT de una misma
+  página, de 0 a 1456 ms. LCP, CLS y los tamaños no se movieron.
+- **`content-visibility: auto` en la mesa, probado y descartado:** bajaba el estilo al
+  cargar (~450 → ~80–190 ms simulados), pero al llegar con el scroll perdía 37–56
+  cuadros (contra 0–4) y sacaba del compositor las 24 animaciones de posado.
+- **Decidido por el usuario (2026-11-29):** 5 corridas, Lighthouse antes de Playwright
+  en `pnpm check`, y TBT como `error` solo en la CI (en local, `warn` con aviso). Todo en
+  la ADR 0024.
+- Con la mesa recorrida por el teclado: Tab llega al interruptor y a las fotos, cada una
+  a la vista, en Chromium y Firefox. Quedó como test, igual que el cuadro a la vista al
+  volver de una foto.
+
 ## Riesgos
 
 - **Tiempo de la CI.** El job tiene 15 minutos. Se mide en cada PR.
