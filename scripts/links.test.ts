@@ -3,11 +3,13 @@
 
 import assert from 'node:assert/strict';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { createServer, type Server } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, test } from 'node:test';
 
-import { checkLinks } from './links.ts';
+import { checkLinks, checkSite } from './links.ts';
 
 const SITE = 'https://foto.example.org';
 
@@ -86,5 +88,63 @@ describe('checkLinks', () => {
       '/falta.jpg',
       '/tampoco/',
     ]);
+  });
+});
+
+describe('checkSite', () => {
+  const servers: Server[] = [];
+
+  /** Un servidor con páginas fijas; lo demás da 404. Devuelve su origen. */
+  async function serve(pages: Record<string, string>): Promise<string> {
+    const server = createServer((request, response) => {
+      const body = pages[request.url ?? ''];
+      response
+        .writeHead(body === undefined ? 404 : 200, {
+          'content-type': 'text/html',
+        })
+        .end(body ?? '');
+    });
+    servers.push(server);
+    await new Promise<void>((resolve) =>
+      server.listen(0, '127.0.0.1', resolve),
+    );
+    return `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  }
+
+  afterEach(() => {
+    for (const server of servers.splice(0)) server.close();
+  });
+
+  test('revisa los enlaces externos del sitio publicado', async () => {
+    const outside = await serve({ '/ok': '<h1>afuera</h1>' });
+    const site = await serve({ '/': `<a href="${outside}/ok">afuera</a>` });
+    const { checked, broken } = await checkSite(`${site}/`);
+    assert.deepEqual(broken, []);
+    assert.equal(checked, 2);
+  });
+
+  test('reporta un enlace externo roto, con la página que lo enlaza', async () => {
+    const outside = await serve({});
+    const site = await serve({
+      '/': '<a href="/pagina/">página</a>',
+      '/pagina/': `<a href="${outside}/roto">roto</a>`,
+    });
+    const { broken } = await checkSite(`${site}/`);
+    assert.deepEqual(broken, [
+      { url: `${outside}/roto`, parent: `${site}/pagina/`, status: 404 },
+    ]);
+  });
+
+  test('no recorre las páginas del sitio externo', async () => {
+    const outside = await serve({ '/ok': '<a href="/roto">roto afuera</a>' });
+    const site = await serve({ '/': `<a href="${outside}/ok">afuera</a>` });
+    assert.deepEqual((await checkSite(`${site}/`)).broken, []);
+  });
+
+  test('si el sitio publicado no responde, lo reporta roto', async () => {
+    const site = await serve({});
+    const { checked, broken } = await checkSite(`${site}/`);
+    assert.equal(checked, 0);
+    assert.equal(broken.length, 1);
   });
 });

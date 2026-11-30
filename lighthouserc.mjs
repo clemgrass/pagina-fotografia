@@ -8,7 +8,9 @@ import { chromium } from '@playwright/test';
 
 const PORT = 4402;
 const KB = 1024;
-const PAGES = ['/', '/en/', '/anden-del-metro/'];
+// Sin /en/: mismo CSS, mismas imágenes y el mismo HTML que /, y sumaba ~70 s
+// a la CI. Playwright la sigue probando.
+const PAGES = ['/', '/anden-del-metro/'];
 const CI = Boolean(process.env.CI);
 
 /**
@@ -41,9 +43,14 @@ export default {
       numberOfRuns: 5,
       // El Chromium de Playwright: una sola fuente de navegador en local y en la CI.
       chromePath: chromium.executablePath(),
-      // Igual que los tests de Playwright, que lanzan Chromium sin sandbox
-      // (`chromiumSandbox: false` por defecto). Solo abre nuestro dist/.
-      settings: { chromeFlags: '--no-sandbox' },
+      settings: {
+        // Igual que los tests de Playwright, que lanzan Chromium sin sandbox
+        // (`chromiumSandbox: false` por defecto). Solo abre nuestro dist/.
+        chromeFlags: '--no-sandbox',
+        // Sin la captura de la página entera (~1,5 s por corrida, porque la
+        // portada mide ~6000 px): ninguna aserción la usa.
+        disableFullPageScreenshot: true,
+      },
     },
     assert: {
       assertions: {

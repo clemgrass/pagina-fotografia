@@ -1,14 +1,15 @@
 // SPDX-FileCopyrightText: 2026 clemgrass
 // SPDX-License-Identifier: Apache-2.0
 
-// Enlaces internos rotos en dist/, anclas incluidas (ADR 0011). Las URLs
-// absolutas del propio sitio (canonical, hreflang, og:image) se revisan contra
-// dist/; las externas se saltan: las revisa un job semanal.
-// Uso: node scripts/links.ts
+// Enlaces rotos (ADR 0011). Sin argumentos, los internos de dist/, anclas
+// incluidas: las URLs absolutas del propio sitio (canonical, hreflang,
+// og:image) se revisan contra dist/ y las externas se saltan. Con --publicado,
+// todos los del sitio publicado, externos incluidos: lo corre un job semanal.
+// Uso: node scripts/links.ts [--publicado]
 
 import type { AddressInfo } from 'node:net';
 
-import { check, LinkState } from 'linkinator';
+import { check, type LinkResult, LinkState } from 'linkinator';
 
 import config from '../astro.config.ts';
 import { serveDist } from './perf/serve.ts';
@@ -51,34 +52,61 @@ export async function checkLinks(
         },
       ],
     });
-    return {
-      checked: links.filter(({ state }) => state === LinkState.OK).length,
-      broken: links
-        .filter(({ state }) => state === LinkState.BROKEN)
-        .map(({ url, parent, status }) => ({
-          url,
-          parent: parent ?? '',
-          status,
-        })),
-    };
+    return report(links);
   } finally {
     server.close();
   }
 }
 
+/**
+ * Recorre el sitio publicado desde `url` y revisa todos sus enlaces, externos
+ * incluidos, sin recorrer los sitios externos. Lo corre el job semanal: los
+ * enlaces internos ya los revisa `checkLinks` en cada PR.
+ */
+export async function checkSite(url: string): Promise<LinkReport> {
+  const { links } = await check({
+    path: url,
+    recurse: true,
+    // Pocas conexiones a la vez y un límite por pedido, para no martillar a
+    // nadie ni quedar colgado. Un 429 con Retry-After se reintenta.
+    concurrency: 10,
+    timeout: 15_000,
+    retry: true,
+  });
+  return report(links);
+}
+
+function report(links: readonly LinkResult[]): LinkReport {
+  return {
+    checked: links.filter(({ state }) => state === LinkState.OK).length,
+    broken: links
+      .filter(({ state }) => state === LinkState.BROKEN)
+      .map(({ url, parent, status }) => ({
+        url,
+        parent: parent ?? '',
+        status,
+      })),
+  };
+}
+
 if (import.meta.main) {
   if (!config.site) throw new Error('Falta `site` en astro.config.ts.');
-  const { checked, broken } = await checkLinks('dist', config.site);
+  const published = process.argv.includes('--publicado');
+  const where = published ? config.site : 'dist/';
+  const { checked, broken } = published
+    ? await checkSite(`${config.site}/`)
+    : await checkLinks('dist', config.site);
+  // En Markdown: con --publicado, la salida es el cuerpo del issue.
   for (const { url, parent, status } of broken) {
-    console.error(`[${status ?? 'error'}] ${url}\n  enlazado desde ${parent}`);
+    console.log(`- \`${status ?? 'error'}\` ${url}, enlazado desde ${parent}`);
   }
   if (broken.length > 0) {
-    console.error(`${broken.length} enlaces rotos en dist/.`);
+    console.error(`${broken.length} enlaces rotos en ${where}.`);
     process.exit(1);
   }
   if (checked === 0) {
     console.error('No se revisó ningún enlace: el chequeo no sirve así.');
     process.exit(1);
   }
-  console.log(`${checked} enlaces revisados en dist/, ninguno roto.`);
+  console.log(`${checked} enlaces revisados en ${where}, ninguno roto.`);
 }

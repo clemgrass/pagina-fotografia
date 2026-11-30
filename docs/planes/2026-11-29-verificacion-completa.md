@@ -175,6 +175,72 @@ Reproducido en 1 de cada 4 tandas.
   a la vista, en Chromium y Firefox. Quedó como test, igual que el cuadro a la vista al
   volver de una foto.
 
+## 12e, 12f y la CI más rápida (un solo PR)
+
+Decidido por el usuario el 2026-11-30: 12e y 12f van juntos, más dos ahorros en la CI.
+
+### La CI
+
+Con 12d, `pnpm check` en la CI pasó de 75 a 285 s; Lighthouse sumaba ~210 s. Medido:
+limitar Lighthouse a la categoría de rendimiento no ahorra (41 contra 40 s por 3
+corridas). El tiempo se va en cargar la página, en la captura de página completa
+(~1,5 s, porque la portada mide ~6000 px) y en arrancar Chrome.
+
+- **Sin la captura de página completa** (`disableFullPageScreenshot`): ninguna aserción
+  la usa.
+- **Sin `/en/` en Lighthouse:** mismo CSS, mismas imágenes y el mismo HTML que `/`.
+  Playwright la sigue probando.
+- Se mantienen las 5 corridas. En local, Lighthouse bajó de ~150 a 89 s.
+
+### 12e: enlaces externos
+
+- `node scripts/links.ts --publicado` recorre el sitio publicado y revisa todos sus
+  enlaces, externos incluidos, sin recorrer los sitios externos. No compila nada: revisa
+  lo que ven los visitantes. Con TDD contra dos servidores locales.
+- Contra producción el 2026-11-30: 291 enlaces en 11 s, ninguno roto.
+- El workflow semanal abre un issue con la lista o comenta el que ya está abierto.
+
+### 12f: 1d y 2a con la GPU real
+
+Método: Chromium 155 sin interfaz por CDP con las banderas de GPU de
+`scripts/perf/chromium.ts`, sobre `dist/` servido con `serve.ts`, 1280×800 y CPU ×6. El
+script fue de sesión y no se versionó.
+
+- **Chromium sin interfaz no tiene mouse:** `(hover: hover) and (pointer: fine)` da
+  `false`, y `Emulation.setEmulatedMedia` no lo cambia. Sin eso el acercamiento no
+  corre y no hay nada que medir. Se arregla lanzándolo con
+  `--blink-settings=primaryPointerType=4,availablePointerTypes=4,primaryHoverType=2,availableHoverTypes=2`.
+  La medición de 1d del #11 ("60 fps") probablemente no ejercitó el hover.
+- **1d, mouse sobre 12 fotos de la mesa prendida** (12 pasos por foto a 60 Hz, 300 ms
+  en cada una, 5 corridas): mediana de **127 cuadros perdidos** de ~255 dibujados (83 ·
+  119 · 127 · 133 · 145). Con CPU ×1, 54. Con menos movimiento, 0 perdidos y 0
+  dibujados: no sirve como control. El hover anima solo `scale` y corre en el
+  compositor; la causa queda por investigar en el #46 (decidido por el usuario el
+  2026-11-30).
+- **2a, clic → LCP de la foto** (con Slow 4G de Lighthouse, hover de 600 ms antes del
+  clic, 3 corridas por modo): con prefetch (`navigational-prefetch`) 697 · 709 ·
+  706 ms; sin prefetch (reglas bloqueadas) 821 · 838 · 863 ms. En el #11: 733–737 y
+  872–896 ms. El LCP fue la foto en todas. En una corrida de una tanda anterior no
+  llegó ninguna entrada de LCP en 10 s.
+
+## Cierre
+
+El issue pedía que `pnpm check` y el `pre-push` corrieran todo. Lo hacen desde 12d. Con
+este PR, `pnpm check` corre en orden: formato, tipos, unitarios, fotos, build,
+html-validate, enlaces internos, Lighthouse, Playwright con axe y la memoria, REUSE y
+zizmor. En local tarda 2 min 47 s.
+
+| PR  | Parte                                                 |
+| --- | ----------------------------------------------------- |
+| #41 | 12a: html-validate y enlaces internos                 |
+| #42 | 12b: Playwright con axe en tres navegadores           |
+| #43 | Override de `glob` por la alerta de `minimatch`       |
+| #44 | 12c: memoria, ADR 0023 y el pie solo en la portada    |
+| #45 | 12d: Lighthouse CI, `curve-in` como fundido, ADR 0024 |
+| —   | 12e, 12f y la CI más rápida (este PR)                 |
+
+Queda abierto el #46: el hover de la mesa pierde la mitad de los cuadros.
+
 ## Riesgos
 
 - **Tiempo de la CI.** El job tiene 15 minutos. Se mide en cada PR.
