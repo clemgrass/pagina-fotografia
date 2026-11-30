@@ -1,0 +1,60 @@
+# SPDX-FileCopyrightText: 2026 clemgrass
+# SPDX-License-Identifier: Apache-2.0
+
+# Enlaces externos del sitio publicado, cada lunes (ADR 0011). No bloquea
+# ningún PR: si hay rotos, abre un issue o comenta el que ya está abierto.
+name: enlaces-externos
+
+on:
+  schedule:
+    - cron: '23 11 * * 1' # lunes 08:23 en Chile (UTC−3)
+  workflow_dispatch:
+
+permissions: {}
+
+# Una corrida a la vez: dos juntas podrían abrir el mismo issue dos veces.
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  enlaces-externos:
+    name: enlaces-externos
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write # abrir o comentar el issue de enlaces rotos
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Sin caché: este job puede escribir issues y no restaura nada que haya
+      # escrito otra corrida.
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          cache: false
+          require-lockfile: true
+
+      # No compila: revisa el sitio publicado, que es lo que ven los visitantes.
+      - id: links
+        continue-on-error: true
+        run: node scripts/links.ts --publicado > enlaces-rotos.md
+
+      - name: abrir o comentar el issue
+        if: steps.links.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: Enlaces rotos en el sitio publicado
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          printf '\nDetectado por %s\n' "$RUN_URL" >> enlaces-rotos.md
+          number=$(gh issue list --state open --search "\"$TITLE\" in:title" --json number --jq '.[0].number')
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --body-file enlaces-rotos.md
+          else
+            gh issue create --title "$TITLE" --body-file enlaces-rotos.md
+          fi
+          # La corrida queda en rojo, para que se note en Actions.
+          exit 1

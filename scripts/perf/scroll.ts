@@ -28,7 +28,7 @@ import {
 /** Rueda a 60 Hz, 25 px por evento: 1500 px/s. `synthesizeScrollGesture` con GPU se colgaba. */
 const WHEEL_STEP = 25;
 const WHEEL_HZ = 60;
-/** Lo que tarda la curva del visor en dibujarse al cargar. */
+/** Lo que tarda la curva del visor en aparecer al cargar (0,3 s + 1,6 s). */
 const SETTLE_MS = 2500;
 const MARK = 'perf:scroll';
 const CATEGORIES = [
