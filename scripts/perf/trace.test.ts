@@ -10,6 +10,7 @@ import {
   frames,
   markTime,
   median,
+  transitionFrames,
 } from './trace.ts';
 
 const mark = (name: string, ts: number): TraceEvent => ({
@@ -114,6 +115,55 @@ describe('frames', () => {
       drawn: 0,
       dropped: 0,
     });
+  });
+});
+
+describe('transitionFrames', () => {
+  // La marca en 1 s de la traza; los cuadros, en ms desde ella.
+  const from = 1_000_000;
+  const drawn = (...ms: number[]) =>
+    ms.map((t) => frame('DrawFrame', from + t * 1000));
+
+  test('una transición con un cuadro en cada vsync no pierde nada', () => {
+    const events = [
+      ...drawn(8, 24, 40, 56, 72, 88),
+      ...drawn(508, 524, 540, 556, 572, 588),
+    ];
+    assert.deepEqual(transitionFrames(events, from, [0, 500], 100), {
+      expected: 12,
+      missing: 0,
+      longGaps: 0,
+      longest: 16,
+    });
+  });
+
+  test('un vsync saltado falta y deja un hueco largo; lo de fuera de la transición no cuenta', () => {
+    const events = [
+      ...drawn(-5, 8, 24, 56, 72, 88),
+      // Justo al terminar y después: ya no es la transición.
+      ...drawn(100, 300),
+      frame('DroppedFrame', from + 40_000),
+    ];
+    assert.deepEqual(transitionFrames(events, from, [0], 100), {
+      expected: 6,
+      missing: 1,
+      longGaps: 1,
+      longest: 32,
+    });
+  });
+
+  test('falla sin transiciones', () => {
+    assert.throws(
+      () => transitionFrames(drawn(8), from, [], 100),
+      /sin transiciones/,
+    );
+  });
+
+  test('falla si no se dibujó ningún cuadro durante las transiciones', () => {
+    assert.throws(
+      () => transitionFrames(drawn(300), from, [0], 100),
+      /ningún cuadro/,
+    );
   });
 });
 

@@ -24,6 +24,7 @@
     "check:photos": "node scripts/photos/originals.ts check",
     "camera:css": "node scripts/camera-css.ts",
     "perf:scroll": "node scripts/perf/scroll.ts",
+    "perf:hover": "node scripts/perf/hover.ts",
     "lint:html": "html-validate dist",
     "lint:links": "node scripts/links.ts",
     "test:e2e": "playwright test",

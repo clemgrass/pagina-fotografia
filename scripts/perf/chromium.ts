@@ -19,6 +19,13 @@ export const GPU_FLAGS = [
   '--ignore-gpu-blocklist',
 ];
 
+/**
+ * Un mouse. Sin interfaz, Chromium no tiene: `(hover: hover) and (pointer: fine)`
+ * da false y `Emulation.setEmulatedMedia` no lo cambia.
+ */
+export const MOUSE_FLAG =
+  '--blink-settings=primaryPointerType=4,availablePointerTypes=4,primaryHoverType=2,availableHoverTypes=2';
+
 /** Falla con el nombre del paso si tarda más de `ms`, en vez de esperar para siempre. */
 export function within<T>(name: string, promise: Promise<T>, ms = 30_000) {
   let timer: NodeJS.Timeout | undefined;
@@ -38,8 +45,8 @@ export interface Page {
   close(): Promise<void>;
 }
 
-/** Lanza Chromium y se conecta a su pestaña. */
-export async function launch(): Promise<Page> {
+/** Lanza Chromium, con banderas extra si hacen falta, y se conecta a su pestaña. */
+export async function launch(flags: readonly string[] = []): Promise<Page> {
   const executable = process.env['CHROMIUM'] ?? 'chromium';
   const profile = await mkdtemp(join(tmpdir(), 'perf-'));
   const chrome = spawn(executable, [
@@ -48,6 +55,7 @@ export async function launch(): Promise<Page> {
     `--user-data-dir=${profile}`,
     '--no-first-run',
     ...GPU_FLAGS,
+    ...flags,
     'about:blank',
   ]);
   const closeChrome = async () => {

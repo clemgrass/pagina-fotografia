@@ -44,6 +44,51 @@ export function frames(events: readonly TraceEvent[], from: number) {
   return { drawn: count('DrawFrame'), dropped: count('DroppedFrame') };
 }
 
+const VSYNC_MS = 1000 / 60;
+
+/**
+ * Lo que se ve de unas transiciones: los cuadros dibujados mientras corren.
+ * `DroppedFrame` no sirve para esto: también cuenta los cuadros parciales,
+ * en los que el compositor sí movió la animación, y da números distintos
+ * según dónde esté el mouse (#46). `starts`, en ms desde `from`.
+ */
+export function transitionFrames(
+  events: readonly TraceEvent[],
+  from: number,
+  starts: readonly number[],
+  durationMs: number,
+) {
+  if (starts.length === 0) throw new Error('sin transiciones que medir');
+  const draws = events
+    .filter((event) => event.name === 'DrawFrame')
+    .map((event) => (event.ts - from) / 1000)
+    .toSorted((a, b) => a - b);
+
+  const perTransition = Math.round(durationMs / VSYNC_MS);
+  let seen = 0;
+  let missing = 0;
+  const gaps: number[] = [];
+  for (const start of starts) {
+    const inside = draws.filter((t) => t >= start && t < start + durationMs);
+    seen += inside.length;
+    missing += Math.max(0, perTransition - inside.length);
+    for (let i = 1; i < inside.length; i++)
+      gaps.push((inside[i] as number) - (inside[i - 1] as number));
+  }
+  if (seen === 0) {
+    throw new Error(
+      'no se dibujó ningún cuadro durante las transiciones: ¿corrió el hover?',
+    );
+  }
+  return {
+    expected: perTransition * starts.length,
+    missing,
+    // Más de vsync y medio entre dos cuadros: se saltó al menos uno.
+    longGaps: gaps.filter((gap) => gap > 1.5 * VSYNC_MS).length,
+    longest: Math.max(0, ...gaps),
+  };
+}
+
 /**
  * Las animaciones que no corren en el compositor. Chromium avisa en un evento
  * `n` con el id de la animación, que reusa: el nombre sale del inicio (`b`)
