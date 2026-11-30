@@ -125,6 +125,34 @@ Notas:
   200 px (piden la de 480), falla con "píxeles decodificados: 16,5 MB, sobre el tope de
   12,0 MB".
 
+## 12d: notas
+
+Decidido por el usuario el 2026-11-29 (ADR 0024): HTML ≤ 15 KB y CSS ≤ 20 KB en vez de
+la suma; la CI instala el Chromium completo; `perf:scroll` queda fuera de la CI.
+
+- `@lhci/cli` 0.16.1 trae 246 paquetes, sin scripts de instalación que `strictDepBuilds`
+  frene. `pnpm audit`: sin vulnerabilidades conocidas.
+- **El servidor local no comprimía.** El HTML de la portada pesaba 31,3 KB en local y
+  4,8 KB en producción. `serve.ts` ahora comprime como Cloudflare (brotli 4 o gzip),
+  con TDD.
+- **Medianas de 3 corridas** (perfil móvil de Lighthouse; las corridas difieren en
+  1–3 ms):
+
+  | Página              | LCP    | HTML   | CSS    | Imágenes | Total    | JS  |
+  | ------------------- | ------ | ------ | ------ | -------- | -------- | --- |
+  | `/` y `/en/`        | 0,90 s | 5,4 KB | 8,4 KB | 89,4 KB  | 124,2 KB | 0   |
+  | `/anden-del-metro/` | 1,65 s | 1,7 KB | 4,2 KB | 72,9 KB  | 99,8 KB  | 0   |
+
+  CLS 0 y TBT 0 en todas. La foto queda a 147 ms del tope de LCP (1,8 s): su LCP es la
+  foto misma.
+
+- **Resuelta la duda del punto 6 de la galería base:** con la red lenta de Lighthouse,
+  la portada baja 4 imágenes, no las 24.
+- **Probado contra la regresión:** sin `loading="lazy"` en la mesa, falla con imágenes
+  416 KB y total 451 KB.
+- El headless shell también sirve para Lighthouse (mismos números), pero su ruta no está
+  en la API pública de Playwright.
+
 ## Riesgos
 
 - **Tiempo de la CI.** El job tiene 15 minutos. Se mide en cada PR.

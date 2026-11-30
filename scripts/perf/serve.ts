@@ -1,13 +1,18 @@
 // SPDX-FileCopyrightText: 2026 clemgrass
 // SPDX-License-Identifier: Apache-2.0
 
-// Sirve dist/ con las cabeceras de su _headers, como Cloudflare: CSP y
+// Sirve dist/ con las cabeceras de su _headers y comprimido, como Cloudflare: CSP y
 // Speculation-Rules incluidas. `astro preview` no las aplica. Solo para medir
 // en local. Uso: node scripts/perf/serve.ts [puerto]
 
 import { readFile } from 'node:fs/promises';
 import { createServer, type Server } from 'node:http';
 import { extname, join, resolve, sep } from 'node:path';
+import {
+  brotliCompressSync,
+  constants as zlibConstants,
+  gzipSync,
+} from 'node:zlib';
 
 import { headersFor, parseHeaders } from '../headers.ts';
 import { distFile } from '../smoke.ts';
@@ -22,6 +27,30 @@ const TYPES: Readonly<Record<string, string>> = {
   '.avif': 'image/avif',
   '.jpg': 'image/jpeg',
 };
+
+/** Lo que Cloudflare comprime. Fotos y woff2 ya vienen comprimidas. */
+const TEXT = new Set(['.html', '.css', '.js', '.json', '.svg']);
+
+/**
+ * Los mismos niveles que Cloudflare: con brotli 4 y gzip 6, el HTML de la
+ * portada pesa lo mismo que en producción (4778 contra 4752 B, y 4842 contra
+ * 4839 B, el 2026-11-29). Sin compresión, Lighthouse mediría 6 veces más.
+ */
+const COMPRESS = {
+  br: (body: Buffer) =>
+    brotliCompressSync(body, {
+      params: { [zlibConstants.BROTLI_PARAM_QUALITY]: 4 },
+    }),
+  gzip: (body: Buffer) => gzipSync(body),
+};
+
+/** brotli si el navegador lo acepta; si no, gzip; si no, nada. */
+function pickEncoding(accept = ''): keyof typeof COMPRESS | undefined {
+  const accepted = accept.split(',').map((part) => part.split(';')[0]?.trim());
+  if (accepted.includes('br')) return 'br';
+  if (accepted.includes('gzip')) return 'gzip';
+  return undefined;
+}
 
 /**
  * La ruta absoluta de `file` si queda dentro de `root`. Además de distFile:
@@ -67,12 +96,19 @@ export async function serveDist(root: string, port: number): Promise<Server> {
     const headers = headersFor(rules, path);
     // En http://127.0.0.1 no sirve, y el navegador lo recordaría.
     delete headers['strict-transport-security'];
+    const encoding = TEXT.has(extname(file))
+      ? pickEncoding(request.headers['accept-encoding'])
+      : undefined;
     response
       .writeHead(status, {
         'content-type': TYPES[extname(file)] ?? 'application/octet-stream',
         ...headers,
+        ...(encoding && {
+          'content-encoding': encoding,
+          vary: 'accept-encoding',
+        }),
       })
-      .end(body);
+      .end(encoding ? COMPRESS[encoding](body) : body);
   });
   await new Promise<void>((resolve) =>
     server.listen(port, '127.0.0.1', resolve),

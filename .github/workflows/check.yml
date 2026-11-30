@@ -50,9 +50,10 @@ jobs:
           restore-keys: photos-
 
       # Navegadores de Playwright con sus bibliotecas de Ubuntu (ADR 0011 y 0022).
-      # Solo el headless shell de Chromium: los tests no usan el navegador con
-      # interfaz. Sin caché: restaurarla tarda lo mismo que bajarlos.
-      - run: pnpm exec playwright install --with-deps --only-shell chromium firefox webkit
+      # Chromium completo, además del headless shell: Lighthouse CI toma su ruta
+      # de `chromium.executablePath()` (ADR 0024). Sin caché: restaurarla tarda
+      # lo mismo que bajarlos.
+      - run: pnpm exec playwright install --with-deps chromium firefox webkit
 
       - run: pnpm check
 

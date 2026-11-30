@@ -16,6 +16,8 @@ node_modules/
 # Resultados de Playwright: trazas y capturas de los tests que fallan.
 /test-results/
 /playwright-report/
+# Corridas y reportes de Lighthouse CI.
+/.lighthouseci/
 
 # Secretos y estado local de Wrangler. Nunca van al repo.
 .env*

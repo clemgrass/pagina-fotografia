@@ -3,11 +3,12 @@
 
 import assert from 'node:assert/strict';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { get } from 'node:http';
+import { get, type IncomingHttpHeaders } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
+import { brotliDecompressSync, gunzipSync } from 'node:zlib';
 
 import { insideRoot, serveDist } from './serve.ts';
 
@@ -85,6 +86,55 @@ describe('serveDist', () => {
   test('rechaza una ruta mal codificada y sigue sirviendo', async () => {
     assert.equal(await status('/%E0%A4%A'), 400);
     assert.equal(await status('/'), 200);
+  });
+
+  // Sin fetch: descomprime solo y no deja ver los bytes que llegan.
+  const raw = (path: string, encoding?: string) =>
+    new Promise<{ headers: IncomingHttpHeaders; body: Buffer }>(
+      (resolve, reject) =>
+        get(
+          {
+            host: '127.0.0.1',
+            port: new URL(base).port,
+            path,
+            headers: encoding ? { 'accept-encoding': encoding } : {},
+          },
+          (response) => {
+            const chunks: Buffer[] = [];
+            response.on('data', (chunk: Buffer) => chunks.push(chunk));
+            response.on('end', () =>
+              resolve({
+                headers: response.headers,
+                body: Buffer.concat(chunks),
+              }),
+            );
+          },
+        ).on('error', reject),
+    );
+
+  test('comprime el HTML con brotli si el navegador lo acepta, como Cloudflare', async () => {
+    const { headers, body } = await raw('/', 'gzip, deflate, br, zstd');
+    assert.equal(headers['content-encoding'], 'br');
+    assert.equal(headers.vary, 'accept-encoding');
+    assert.equal(brotliDecompressSync(body).toString(), '<h1>portada</h1>');
+  });
+
+  test('con solo gzip, comprime con gzip', async () => {
+    const { headers, body } = await raw('/en/', 'gzip');
+    assert.equal(headers['content-encoding'], 'gzip');
+    assert.equal(gunzipSync(body).toString(), '<h1>home</h1>');
+  });
+
+  test('sin Accept-Encoding entrega el archivo tal cual', async () => {
+    const { headers, body } = await raw('/');
+    assert.equal(headers['content-encoding'], undefined);
+    assert.equal(body.toString(), '<h1>portada</h1>');
+  });
+
+  test('no comprime las fotos: ya vienen comprimidas', async () => {
+    const { headers, body } = await raw('/foto.avif', 'br, gzip');
+    assert.equal(headers['content-encoding'], undefined);
+    assert.equal(body.toString(), 'avif');
   });
 });
 
