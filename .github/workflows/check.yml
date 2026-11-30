@@ -49,6 +49,11 @@ jobs:
           key: photos-${{ hashFiles('photos/originals/**', 'scripts/photos/variants.ts', 'pnpm-lock.yaml') }}
           restore-keys: photos-
 
+      # Navegadores de Playwright con sus bibliotecas de Ubuntu (ADR 0011 y 0022).
+      # Solo el headless shell de Chromium: los tests no usan el navegador con
+      # interfaz. Sin caché: restaurarla tarda lo mismo que bajarlos.
+      - run: pnpm exec playwright install --with-deps --only-shell chromium firefox webkit
+
       - run: pnpm check
 
       # El job deploy publica este mismo dist/, sin compilar de nuevo (ADR 0003).
