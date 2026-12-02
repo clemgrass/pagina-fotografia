@@ -76,6 +76,17 @@ export async function checkSite(url: string): Promise<LinkReport> {
   return report(links);
 }
 
+/**
+ * Un enlace roto en Markdown, para el issue del job semanal. Sin página que
+ * lo enlace, es la URL donde partió el recorrido.
+ */
+export function brokenLine({ url, parent, status }: BrokenLink): string {
+  const where = parent
+    ? `enlazado desde ${parent}`
+    : 'donde parte el recorrido';
+  return `- \`${status ?? 'error'}\` ${url}, ${where}`;
+}
+
 function report(links: readonly LinkResult[]): LinkReport {
   return {
     checked: links.filter(({ state }) => state === LinkState.OK).length,
@@ -97,9 +108,7 @@ if (import.meta.main) {
     ? await checkSite(`${config.site}/`)
     : await checkLinks('dist', config.site);
   // En Markdown: con --publicado, la salida es el cuerpo del issue.
-  for (const { url, parent, status } of broken) {
-    console.log(`- \`${status ?? 'error'}\` ${url}, enlazado desde ${parent}`);
-  }
+  for (const link of broken) console.log(brokenLine(link));
   if (broken.length > 0) {
     console.error(`${broken.length} enlaces rotos en ${where}.`);
     process.exit(1);
