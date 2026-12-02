@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, test } from 'node:test';
 
-import { checkLinks, checkSite } from './links.ts';
+import { brokenLine, checkLinks, checkSite } from './links.ts';
 
 const SITE = 'https://foto.example.org';
 
@@ -146,5 +146,32 @@ describe('checkSite', () => {
     const { checked, broken } = await checkSite(`${site}/`);
     assert.equal(checked, 0);
     assert.equal(broken.length, 1);
+  });
+});
+
+describe('brokenLine', () => {
+  test('da el estado, el enlace y la página que lo enlaza', () => {
+    assert.equal(
+      brokenLine({
+        url: 'https://otro.example.org/x',
+        parent: `${SITE}/`,
+        status: 404,
+      }),
+      `- \`404\` https://otro.example.org/x, enlazado desde ${SITE}/`,
+    );
+  });
+
+  test('si lo roto es la página donde parte el recorrido, lo dice', () => {
+    assert.equal(
+      brokenLine({ url: `${SITE}/`, parent: '', status: 404 }),
+      `- \`404\` ${SITE}/, donde parte el recorrido`,
+    );
+  });
+
+  test('sin estado HTTP, por un error de red, dice error', () => {
+    assert.equal(
+      brokenLine({ url: `${SITE}/`, parent: '', status: undefined }),
+      `- \`error\` ${SITE}/, donde parte el recorrido`,
+    );
   });
 });

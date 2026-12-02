@@ -199,6 +199,13 @@ corridas). El tiempo se va en cargar la página, en la captura de página comple
   lo que ven los visitantes. Con TDD contra dos servidores locales.
 - Contra producción el 2026-11-30: 291 enlaces en 11 s, ninguno roto.
 - El workflow semanal abre un issue con la lista o comenta el que ya está abierto.
+- **Probado el 2026-12-02 (#15)** con una rama desechable, `test/enlace-roto-de-prueba`,
+  que apuntaba el recorrido a una página que no existe. Lanzado a mano con
+  `gh workflow run enlaces-externos.yml --ref test/enlace-roto-de-prueba`: la corrida
+  46967145525 terminó en rojo y abrió el #52; la 46967283305 terminó en rojo y lo
+  comentó, sin abrir otro. Después se cerró el #52 y se borró la rama.
+- Visto en esa prueba: si lo roto es la página donde parte el recorrido, el issue decía
+  "enlazado desde" sin nada. Ahora dice "donde parte el recorrido" (`brokenLine`).
 
 ### 12f: 1d y 2a con la GPU real
 
