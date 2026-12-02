@@ -19,6 +19,7 @@ import {
   type CompositeFailure,
   type TraceEvent,
   compositeFailures,
+  failureReport,
   frames,
   markTime,
   median,
@@ -80,6 +81,7 @@ export function options(args: string[]): Options {
 
 type Run = ReturnType<typeof transitionFrames> & {
   dropped: number;
+  partial: number;
   failures: CompositeFailure[];
 };
 
@@ -167,9 +169,11 @@ async function run(url: string, css: string, cpu: number): Promise<Run> {
     await within('terminar la traza', complete, 60_000);
 
     const from = markTime(events, MARK);
+    const { dropped, partial } = frames(events, from);
     return {
       ...transitionFrames(events, from, starts, duration),
-      dropped: frames(events, from).dropped,
+      dropped,
+      partial,
       failures: compositeFailures(events),
     };
   } finally {
@@ -207,27 +211,24 @@ async function main(opts: Options) {
     `\n${opts.path} · mesa a ${TABLE_TOP} px · ${VIEWPORT.width}×${VIEWPORT.height} · CPU ×${opts.cpu} · ${opts.runs} corridas · ${PHOTOS} fotos, ${expected} vsyncs en transición\n`,
   );
   console.log(
-    '| Variante | Cuadros que faltan (mediana) | Por corrida | Huecos > 25 ms (mediana) | Hueco más largo | DroppedFrame (referencia) |',
+    '| Variante | Cuadros que faltan (mediana) | Por corrida | Huecos > 25 ms (mediana) | Hueco más largo | DroppedFrame, enteros + parciales (referencia) |',
   );
   console.log('| --- | --- | --- | --- | --- | --- |');
   for (const [name, runs] of results) {
     const missing = runs.map((r) => r.missing);
     console.log(
-      `| ${name} | ${median(missing)} | ${missing.join(' · ')} | ${median(runs.map((r) => r.longGaps))} | ${Math.max(...runs.map((r) => r.longest)).toFixed(0)} ms | ${median(runs.map((r) => r.dropped))} |`,
+      `| ${name} | ${median(missing)} | ${missing.join(' · ')} | ${median(runs.map((r) => r.longGaps))} | ${Math.max(...runs.map((r) => r.longest)).toFixed(0)} ms | ${median(runs.map((r) => r.dropped))} + ${median(runs.map((r) => r.partial))} |`,
     );
   }
   // Los cuadros que faltan solo dicen que el acercamiento se ve fluido si corre
   // en el compositor: el compositor dibuja aunque el hilo principal se atrase.
-  for (const [name, runs] of results) {
-    const failures = runs[0]?.failures ?? [];
+  for (const [name, runs] of results)
     console.log(
-      `\nFuera del compositor (${name}):${failures.length ? '' : ' ninguna.'}`,
+      `\n${failureReport(
+        name,
+        runs.map((r) => r.failures),
+      )}`,
     );
-    for (const { name: animation, code, properties, count } of failures) {
-      const what = properties.length ? ` · ${properties.join(', ')}` : '';
-      console.log(`- ${animation} ×${count}: código ${code}${what}`);
-    }
-  }
 
   const site = results.get('sitio') ?? [];
   const missing = median(site.map((r) => r.missing));

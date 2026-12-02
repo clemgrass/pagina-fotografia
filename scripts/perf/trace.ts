@@ -12,7 +12,7 @@ export interface TraceEvent {
   ts: number;
   cat?: string;
   id2?: { local?: string };
-  args?: { data?: Record<string, unknown> };
+  args?: { data?: Record<string, unknown>; hasPartialUpdate?: boolean };
 }
 
 export interface CompositeFailure {
@@ -37,20 +37,34 @@ export function markTime(events: readonly TraceEvent[], mark: string): number {
   return only.ts;
 }
 
-/** Cuadros dibujados y perdidos desde `from`. */
-export function frames(events: readonly TraceEvent[], from: number) {
-  const count = (name: string) =>
-    events.filter((event) => event.name === name && event.ts >= from).length;
-  return { drawn: count('DrawFrame'), dropped: count('DroppedFrame') };
+/**
+ * Cuadros dibujados y `DroppedFrame` desde `from` y hasta antes de `to`.
+ * `dropped` son los perdidos enteros; `partial`, los parciales, en los que el
+ * compositor sí avanzó (#46). Solo referencia: lo que se ve lo da `transitionFrames`.
+ */
+export function frames(
+  events: readonly TraceEvent[],
+  from: number,
+  to = Infinity,
+) {
+  const inside = events.filter((event) => event.ts >= from && event.ts < to);
+  const lost = inside.filter((event) => event.name === 'DroppedFrame');
+  const partial = lost.filter((event) => event.args?.hasPartialUpdate).length;
+  return {
+    drawn: inside.filter((event) => event.name === 'DrawFrame').length,
+    dropped: lost.length - partial,
+    partial,
+  };
 }
 
 const VSYNC_MS = 1000 / 60;
 
 /**
- * Lo que se ve de unas transiciones: los cuadros dibujados mientras corren.
- * `DroppedFrame` no sirve para esto: también cuenta los cuadros parciales,
- * en los que el compositor sí movió la animación, y da números distintos
- * según dónde esté el mouse (#46). `starts`, en ms desde `from`.
+ * Lo que se ve de unas transiciones, o de un recorrido con la rueda: los
+ * cuadros dibujados mientras corren. `DroppedFrame` no sirve para esto: en el
+ * hover cuenta los cuadros parciales, en los que el compositor sí movió la
+ * animación, y cambia según dónde esté el mouse (#46); en el scroll se queda
+ * corto (#48). `starts`, en ms desde `from`.
  */
 export function transitionFrames(
   events: readonly TraceEvent[],
@@ -77,7 +91,7 @@ export function transitionFrames(
   }
   if (seen === 0) {
     throw new Error(
-      'no se dibujó ningún cuadro durante las transiciones: ¿corrió el hover?',
+      'no se dibujó ningún cuadro mientras se medía: ¿corrió la animación?',
     );
   }
   return {
@@ -132,6 +146,86 @@ export function compositeFailures(
     failures.set(key, failure);
   }
   return [...failures.values()].map(({ seen: _, ...failure }) => failure);
+}
+
+/**
+ * Las fallas de varias corridas juntas, con en cuántas salió cada una. Hay
+ * fallas que dependen del momento: con `content-visibility` en la mesa,
+ * `settle` salía en 1 de 3 pasadas (#48).
+ */
+export function failuresAcross(
+  runs: readonly (readonly CompositeFailure[])[],
+): (CompositeFailure & { runs: number })[] {
+  const merged = new Map<string, CompositeFailure & { runs: number }>();
+  for (const failures of runs) {
+    for (const failure of failures) {
+      const key = JSON.stringify([
+        failure.name,
+        failure.code,
+        failure.properties,
+      ]);
+      const seen = merged.get(key);
+      merged.set(key, {
+        ...failure,
+        count: Math.max(failure.count, seen?.count ?? 0),
+        runs: (seen?.runs ?? 0) + 1,
+      });
+    }
+  }
+  return [...merged.values()];
+}
+
+/**
+ * Los motivos de `FailureReason`, por bit, de
+ * third_party/blink/renderer/core/animation/compositor_animations.h
+ * (Chromium main, leído el 2026-12-02). Los `Obsolete` ya no se usan.
+ */
+const FAILURE_REASONS: Record<number, string> = {
+  0: 'AcceleratedAnimationsDisabled',
+  1: 'EffectSuppressedByDevtools',
+  2: 'InvalidAnimationOrEffect',
+  3: 'EffectHasUnsupportedTimingParameters',
+  4: 'EffectHasNonReplaceCompositeMode',
+  5: 'TargetHasInvalidCompositingState',
+  6: 'TargetHasIncompatibleAnimations',
+  7: 'TargetHasCSSOffset',
+  10: 'TransformRelatedPropertyCannotBeAcceleratedOnTarget',
+  12: 'FilterRelatedPropertyMayMovePixels',
+  13: 'UnsupportedCSSProperty',
+  15: 'MixedKeyframeValueTypes',
+  16: 'TimelineSourceHasInvalidCompositingState',
+  17: 'AnimationHasNoVisibleChange',
+  18: 'AffectsImportantProperty',
+  19: 'SVGTargetHasIndependentTransformProperty',
+  20: 'EffectHasNonReplaceIterationCompositeMode',
+  21: 'UnsupportedInheritance',
+};
+
+/** Los nombres de los motivos en una máscara de `compositeFailed`. */
+export function failureReasons(code: number): string[] {
+  const reasons: string[] = [];
+  for (let bit = 0; 2 ** bit <= code; bit++) {
+    if (Math.floor(code / 2 ** bit) % 2)
+      reasons.push(FAILURE_REASONS[bit] ?? `bit ${bit}`);
+  }
+  return reasons;
+}
+
+/** Las animaciones fuera del compositor de una variante, en todas sus corridas. */
+export function failureReport(
+  variant: string,
+  runs: readonly (readonly CompositeFailure[])[],
+): string {
+  const failures = failuresAcross(runs);
+  const title = `Fuera del compositor (${variant}):`;
+  if (failures.length === 0) return `${title} ninguna.`;
+  return [
+    title,
+    ...failures.map(({ name, code, properties, count, runs: seen }) => {
+      const what = properties.length ? ` · ${properties.join(', ')}` : '';
+      return `- ${name} ×${count}, en ${seen} de ${runs.length} corridas: ${failureReasons(code).join(' + ')} (${code})${what}`;
+    }),
+  ].join('\n');
 }
 
 export function median(values: readonly number[]): number {
